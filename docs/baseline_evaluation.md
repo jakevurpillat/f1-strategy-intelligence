@@ -35,3 +35,23 @@ be interpreted as causal tyre degradation.
 The linear Ridge baseline is intentionally simple and auditable. If it performs
 worse than the prior-pace anchor, that is treated as a useful baseline finding,
 not as a reason to add a more complex model in this phase.
+
+Phase 3B writes a consolidated benchmark report to
+`data/warehouse/model_artifacts/phase3b_baseline_benchmark.json`. The revised
+holdout benchmark found:
+
+| Split | Baseline | Absolute MAE | Mean session MAE | Median session MAE |
+| --- | --- | ---: | ---: | ---: |
+| Validation | Previous valid lap | 0.564752 | 0.581410 | 0.581410 |
+| Validation | Zero-residual anchor | 0.669514 | 0.699041 | 0.699041 |
+| Validation | Hierarchical residual median | 0.606045 | 0.631030 | 0.631030 |
+| Validation | Ridge residual | 4.394258 | 5.522708 | 5.522708 |
+| Test | Previous valid lap | 0.508691 | 0.806364 | 0.477582 |
+| Test | Zero-residual anchor | 0.629907 | 1.115547 | 0.566706 |
+| Test | Hierarchical residual median | 0.554177 | 0.887053 | 0.524076 |
+| Test | Ridge residual | 0.718665 | 0.962800 | 0.745502 |
+
+The validation split has only two residual-eligible sessions, so bootstrap
+confidence intervals are explicitly marked as not meaningful. The test split has
+three residual-eligible sessions, which is still small; reported intervals are
+session-bootstrap diagnostics rather than strong statistical guarantees.

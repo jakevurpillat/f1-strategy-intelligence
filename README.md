@@ -3,7 +3,8 @@
 The project is a staged Formula 1 data engineering and analytical science
 portfolio project. Phase 1 established one-race OpenF1 ingestion and a local
 warehouse; Phase 3A/3A.5 adds a leakage-safe multi-race modeling corpus and
-transparent baselines only.
+transparent baselines; Phase 3B adds disciplined boosted residual modeling and
+model-artifact governance.
 
 OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
 uses OpenF1 for educational, non-commercial analysis and preserves source
@@ -19,14 +20,17 @@ Implemented:
 - Endpoint-specific validation checks
 - Local DuckDB warehouse tables
 - Analytical strategy marts and mart data-quality tests
+- Leakage-safe modeling corpus and baseline benchmark
+- Feature audit, boosted residual models, rolling-origin tuning, ablations, and
+  model-card artifacts
 - CLI commands, tests, linting, typing, and CI
 
-Not implemented in Phase 1:
+Not implemented:
 
-- Machine learning
 - Race strategy simulation
 - Streamlit or dashboarding
 - Cloud orchestration
+- Live-race prediction or automated deployment
 
 ## Setup
 
@@ -53,6 +57,14 @@ uv run f1-strategy build-corpus --config configs/portfolio.yaml
 uv run f1-strategy build-model-dataset --config configs/portfolio.yaml
 uv run f1-strategy validate-model-dataset --config configs/portfolio.yaml
 uv run f1-strategy evaluate-baselines --config configs/portfolio.yaml
+uv run f1-strategy benchmark-report --config configs/modeling.yaml
+uv run f1-strategy audit-features --config configs/modeling.yaml
+uv run f1-strategy train-boosted --config configs/modeling.yaml
+uv run f1-strategy tune-boosted --config configs/modeling.yaml
+uv run f1-strategy run-ablations --config configs/modeling.yaml
+uv run f1-strategy evaluate-model --config configs/modeling.yaml
+uv run f1-strategy explain-model --config configs/modeling.yaml
+uv run f1-strategy validate-model-artifacts --config configs/modeling.yaml
 ```
 
 Use `--force` to overwrite existing raw and processed outputs for the same
@@ -158,6 +170,32 @@ dashboard. See:
 - [docs/leakage_prevention.md](docs/leakage_prevention.md)
 - [docs/baseline_evaluation.md](docs/baseline_evaluation.md)
 - [docs/reproducibility.md](docs/reproducibility.md)
+
+## Phase 3B
+
+Phase 3B predicts `target_pace_residual_seconds` using only information
+available immediately before the target lap begins. Absolute predictions are
+reconstructed as:
+
+```text
+predicted_lap_duration_seconds =
+  prior_pace_anchor_seconds + predicted_pace_residual_seconds
+```
+
+The current selected LightGBM model did not pass the final success gate: it
+improved mean session MAE and won 2 of 3 test sessions versus the
+zero-residual anchor, but its row-weighted reconstructed absolute MAE was worse
+than the anchor. The project therefore does not yet proceed to uncertainty
+models, strategy simulation, or dashboarding.
+
+See:
+
+- [docs/boosted_model_design.md](docs/boosted_model_design.md)
+- [docs/feature_audit_report.md](docs/feature_audit_report.md)
+- [docs/rolling_origin_validation_report.md](docs/rolling_origin_validation_report.md)
+- [docs/ablation_report.md](docs/ablation_report.md)
+- [docs/final_model_evaluation_report.md](docs/final_model_evaluation_report.md)
+- [docs/model_card.md](docs/model_card.md)
 
 ## Raw Caching
 

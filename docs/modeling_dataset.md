@@ -32,3 +32,14 @@ Split strategy is chronological at session level. `configs/portfolio.yaml` keeps
 the small four-race development split. `configs/modeling.yaml` uses proportional
 chronological splits with minimum train/validation/test session counts. No random
 row-level split is used.
+
+Phase 3B uses the same dataset and filters to residual-eligible rows for model
+training. The approved predictor manifest is written to
+`data/warehouse/model_artifacts/approved_feature_manifest.json`; it is separate
+from `feature_registry.json` so newly registered fields are not automatically
+eligible for training.
+
+The boosted-model pipeline preserves raw identifier columns such as `driver_id`,
+`team_id`, and `circuit_key` for reporting, while adding deterministic
+model-ready encoded columns internally. Categorical encoders and numeric
+imputers are fit on training sessions only.

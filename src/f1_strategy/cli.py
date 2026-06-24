@@ -17,6 +17,16 @@ from f1_strategy.modeling.dataset import (
     validate_model_dataset,
     write_eligibility_report,
 )
+from f1_strategy.modeling.phase3b import (
+    audit_features,
+    benchmark_report,
+    evaluate_model,
+    explain_model,
+    run_ablations,
+    train_boosted,
+    tune_boosted,
+    validate_model_artifacts,
+)
 from f1_strategy.utils.logging import configure_logging
 from f1_strategy.validation.quality import validate_processed
 from f1_strategy.warehouse.builder import build_warehouse
@@ -145,6 +155,62 @@ def cmd_evaluate_baselines(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_benchmark_report(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = benchmark_report(config)
+    print(f"Saved benchmark report: {path}")
+    return 0
+
+
+def cmd_audit_features(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = audit_features(config)
+    print(f"Saved approved feature manifest: {path}")
+    return 0
+
+
+def cmd_train_boosted(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = train_boosted(config)
+    print(f"Saved untuned boosted checkpoint: {path}")
+    return 0
+
+
+def cmd_tune_boosted(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = tune_boosted(config)
+    print(f"Saved rolling-origin tuning report: {path}")
+    return 0
+
+
+def cmd_run_ablations(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_ablations(config)
+    print(f"Saved feature ablation report: {path}")
+    return 0
+
+
+def cmd_evaluate_model(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_model(config)
+    print(f"Saved final model evaluation: {path}")
+    return 0
+
+
+def cmd_explain_model(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = explain_model(config)
+    print(f"Saved explainability report: {path}")
+    return 0
+
+
+def cmd_validate_model_artifacts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = validate_model_artifacts(config)
+    print(f"Validated model artifacts: {path}")
+    return 0
+
+
 def cmd_build_marts(args: argparse.Namespace) -> int:
     config = _config_from_args(args)
     path = build_marts(config)
@@ -180,6 +246,14 @@ def build_parser() -> argparse.ArgumentParser:
         ("validate-model-dataset", cmd_validate_model_dataset),
         ("audit-eligibility", cmd_audit_eligibility),
         ("evaluate-baselines", cmd_evaluate_baselines),
+        ("benchmark-report", cmd_benchmark_report),
+        ("audit-features", cmd_audit_features),
+        ("train-boosted", cmd_train_boosted),
+        ("tune-boosted", cmd_tune_boosted),
+        ("run-ablations", cmd_run_ablations),
+        ("evaluate-model", cmd_evaluate_model),
+        ("explain-model", cmd_explain_model),
+        ("validate-model-artifacts", cmd_validate_model_artifacts),
     ):
         command = subparsers.add_parser(name)
         command.add_argument("--config", required=True)

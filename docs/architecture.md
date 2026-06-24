@@ -68,3 +68,15 @@ driver-lap rows.
 Phase 3A builds `mart_lap_pace_model_dataset` inside DuckDB and writes local
 baseline artifacts under `data/warehouse/model_artifacts`. Baseline fitting uses
 chronological session-level splits and training-only preprocessing.
+
+Phase 3B adds an offline modeling layer on top of that dataset. It reads the
+approved feature manifest, filters to residual-eligible rows, fits preprocessing
+on training sessions only, tunes LightGBM on chronological complete-session
+rolling-origin folds, and evaluates exactly once on the untouched test sessions.
+The modeling layer writes versioned run directories under
+`data/warehouse/model_artifacts/phase3b/` with run metadata, predictions,
+metrics, selected parameters, explainability diagnostics, a model card, and
+serialization validation.
+
+Boosted models remain local artifacts only. There is no simulator, dashboard,
+cloud job runner, live predictor, or deployment path in Phase 3B.
