@@ -1,7 +1,7 @@
 [project]
 name = "f1-strategy-intelligence-platform"
 version = "0.1.0"
-description = "One-race OpenF1 ingestion and analytical warehouse foundation."
+description = "Reproducible F1 data engineering, pace modeling, and simulator diagnostics portfolio project."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -12,8 +12,6 @@ dependencies = [
     "pandera>=0.20.4",
     "pyarrow>=18.0.0",
     "pydantic>=2.10.2",
-    "pydantic-settings>=2.6.1",
-    "python-dotenv>=1.0.1",
     "pyyaml>=6.0.2",
     "scikit-learn>=1.5.2",
     "structlog>=24.4.0",

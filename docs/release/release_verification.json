@@ -32,6 +32,11 @@
     },
     {
       "detail": "offenders=[]",
+      "name": "no_machine_specific_paths",
+      "passed": true
+    },
+    {
+      "detail": "offenders=[]",
       "name": "approved_model_and_simulator_claims",
       "passed": true
     },
@@ -51,7 +56,7 @@
       "passed": true
     }
   ],
-  "generated_at_utc": "2026-06-24T16:29:24.514876+00:00",
-  "manifest_path": "/Users/jake/drive-to-survive/docs/release/release_manifest.json",
+  "generated_at_utc": "2026-06-24T16:48:53.833561+00:00",
+  "manifest_path": "docs/release/release_manifest.json",
   "passed": true
 }

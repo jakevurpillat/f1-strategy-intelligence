@@ -300,3 +300,8 @@ OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
 uses OpenF1 for educational, non-commercial analysis and preserves source
 attribution in raw metadata and warehouse provenance.
 
+## License
+
+Project code and documentation are released under the MIT License. The license
+does not grant rights to redistribute third-party Formula 1 data, OpenF1 API
+responses, trademarks, team marks, driver likenesses, or other external data.

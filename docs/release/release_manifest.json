@@ -7,15 +7,15 @@
     "configs/portfolio.yaml": "a431e2883f944b4eaadb4bdd12f60aadb4ef9ccdb108961c734580e2ba012018",
     "configs/simulation.yaml": "e9a4b17df417024683941ad617300c8effc831af01d78ea81bf65b4e60c2bee3"
   },
-  "generated_at_utc": "2026-06-24T16:29:24.467677+00:00",
-  "git_commit": "68b22bef94a1875d3c8d68aaae58ce142b7347ff",
+  "generated_at_utc": "2026-06-24T16:48:53.792604+00:00",
+  "git_commit": "41f2c63ea7ba9bb48a6a3695eca0a4cc61bd5c57",
   "git_dirty": true,
   "python_version": "3.14.5 (v3.14.5:5607950ef23, May 10 2026, 07:38:09) [Clang 21.0.0 (clang-2100.0.123.102)]",
   "test_status": {
     "failure_count": 0,
     "verify_release": "passed"
   },
-  "uv_lock_checksum": "ecadcf4562676a54cfe94d71f0120bd7ba40787b59f5065b7330ddc3e04f38e7",
+  "uv_lock_checksum": "2d007b8c30ed0f47ecf060cc493b455576d1d2c1a12c89c34d09cf9a63d78cb6",
   "uv_version": "uv 0.8.17 (10960bc13 2025-09-10)",
   "validated_artifact_checksums": {
     "data/warehouse/model_artifacts/phase3c/20260624T054123Z_fresh_holdout/phase3c_artifact_validation.json": "1fc96b7660802099a9d6b8e63b2fff0bafbc211d3d4ae47387c72e58adcfcdea",

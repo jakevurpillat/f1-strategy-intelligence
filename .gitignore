@@ -6,6 +6,12 @@ __pycache__/
 .mypy_cache/
 .uv-cache/
 *.pyc
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.joblib
+*.sqlite
+*.db
 data/raw/**
 data/processed/**
 data/warehouse/**

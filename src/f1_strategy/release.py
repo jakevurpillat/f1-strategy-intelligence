@@ -63,6 +63,7 @@ def verify_release(config: AppConfig) -> dict[str, Any]:
     checks.append(_check_demo())
     checks.append(_check_no_generated_data_tracked())
     checks.append(_check_no_secret_like_values())
+    checks.append(_check_no_machine_specific_paths())
     checks.append(_check_approved_claims())
     checks.append(_check_artifact_metrics())
     checks.append(_check_readme_cli_commands())
@@ -75,10 +76,11 @@ def verify_release(config: AppConfig) -> dict[str, Any]:
             "failure_count": len(failures),
         },
     )
+    manifest_relative = str(manifest_path.relative_to(PROJECT_ROOT))
     report = {
         "passed": not failures,
         "generated_at_utc": datetime.now(UTC).isoformat(),
-        "manifest_path": str(manifest_path),
+        "manifest_path": manifest_relative,
         "checks": checks,
     }
     path = RELEASE_DIR / "release_verification.json"
@@ -88,7 +90,7 @@ def verify_release(config: AppConfig) -> dict[str, Any]:
         for failure in failures:
             print(f"FAIL {failure['name']}: {failure['detail']}")
     else:
-        print(f"Release verification passed. Manifest: {manifest_path}")
+        print(f"Release verification passed. Manifest: {manifest_relative}")
     return report
 
 
@@ -285,6 +287,21 @@ def _check_no_secret_like_values() -> dict[str, Any]:
         if any(pattern.search(text) for pattern in SECRET_PATTERNS):
             offenders.append(str(path.relative_to(PROJECT_ROOT)))
     return _check("no_secret_like_values", not offenders, f"offenders={offenders[:10]}")
+
+
+def _check_no_machine_specific_paths() -> dict[str, Any]:
+    patterns = (
+        "/" + "Users/",
+        "/" + "private/var/",
+        "/" + "var/folders/",
+        "drive" + "-to-survive",
+    )
+    offenders: list[str] = []
+    for path in _tracked_text_files():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if any(pattern in text for pattern in patterns):
+            offenders.append(str(path.relative_to(PROJECT_ROOT)))
+    return _check("no_machine_specific_paths", not offenders, f"offenders={offenders[:10]}")
 
 
 def _check_approved_claims() -> dict[str, Any]:

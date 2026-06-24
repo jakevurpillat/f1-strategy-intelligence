@@ -62,3 +62,33 @@ def test_malformed_cache_metadata_raises(tmp_path: Path) -> None:
             endpoint="laps",
             params={"session_key": 9165},
         )
+
+
+def test_cache_checksum_mismatch_raises(tmp_path: Path) -> None:
+    response = write_raw_response(
+        raw_dir=tmp_path,
+        year=2023,
+        meeting_key=1219,
+        session_key=9165,
+        api_version="v1",
+        endpoint="laps",
+        params={"session_key": 9165},
+        request_url="https://api.openf1.org/v1/laps?session_key=9165",
+        status_code=200,
+        records=[{"session_key": 9165, "meeting_key": 1219}],
+        force=False,
+    )
+    response.data_path.write_text(
+        json.dumps([{"session_key": 9165, "meeting_key": 1219, "extra": "changed"}]),
+        encoding="utf-8",
+    )
+    with pytest.raises(RawCacheError, match="checksum"):
+        read_raw_response(
+            raw_dir=tmp_path,
+            year=2023,
+            meeting_key=1219,
+            session_key=9165,
+            api_version="v1",
+            endpoint="laps",
+            params={"session_key": 9165},
+        )
