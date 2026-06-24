@@ -37,6 +37,10 @@ class PacePrediction:
     quality_tier: str
 
 
+class PaceArtifactError(RuntimeError):
+    """Raised when a frozen pace-model artifact fails integrity validation."""
+
+
 class PaceComponentLoader:
     def __init__(self, config: AppConfig, run_dir: Path | None = None) -> None:
         if run_dir is None:
@@ -64,13 +68,37 @@ class PaceComponentLoader:
         self.locked_candidate = self.bundle["locked_candidate"]
         self.shrinkage_factor = float(self.locked_candidate["shrinkage_factor"])
         self.model_checksum = sha256_path(self.model_path)
+        self._validate_model_checksum()
         self.model_version = self.run_dir.name
         self.git_commit = self._report_git_commit()
         self._residual_errors: np.ndarray | None = None
         expected_features = phase3c_features(config)
         if self.features != expected_features:
             raise ValueError("Phase 3C feature order does not match current approved feature set.")
-        self.training_ranges = training_feature_ranges(config, self.features)
+        bundled_ranges = self.bundle.get("training_ranges")
+        self.training_ranges = (
+            {
+                str(feature): {str(key): float(value) for key, value in stats.items()}
+                for feature, stats in bundled_ranges.items()
+            }
+            if isinstance(bundled_ranges, dict)
+            else training_feature_ranges(config, self.features)
+        )
+
+    def _validate_model_checksum(self) -> None:
+        validation_path = self.run_dir / "phase3c_artifact_validation.json"
+        if not validation_path.exists():
+            return
+        validation = json.loads(validation_path.read_text(encoding="utf-8"))
+        expected = validation.get("model_checksum")
+        artifact_checksums = validation.get("artifact_checksums")
+        if expected is None and isinstance(artifact_checksums, dict):
+            expected = artifact_checksums.get("phase3c_model.joblib")
+        if expected is not None and str(expected) != self.model_checksum:
+            raise PaceArtifactError(
+                "Phase 3C model checksum mismatch: "
+                f"expected {expected}, observed {self.model_checksum}"
+            )
 
     def _report_git_commit(self) -> str | None:
         report_path = self.run_dir / "fresh_holdout_evaluation_report.json"

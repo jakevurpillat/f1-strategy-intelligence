@@ -928,6 +928,7 @@ with open(output_path, "w", encoding="utf-8") as file:
             "passed": max_diff <= 1e-10 and report_path.exists(),
             "max_absolute_prediction_difference": max_diff,
             "tolerance": 1e-10,
+            "model_checksum": _sha256_path(model_path),
             "clean_process": True,
             "required_files_present": {
                 "phase3c_model.joblib": model_path.exists(),

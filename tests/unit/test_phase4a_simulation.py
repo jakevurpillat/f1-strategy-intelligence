@@ -9,15 +9,14 @@ import pytest
 from f1_strategy.config.settings import AppConfig
 from f1_strategy.simulation.artifacts import config_hash, sha256_path
 from f1_strategy.simulation.contracts import StrategyCandidate
-from f1_strategy.simulation.pace_loader import PaceComponentLoader
+from f1_strategy.simulation.pace_loader import PaceArtifactError, PaceComponentLoader
 from f1_strategy.simulation.pit_loss import estimate_pit_loss, robust_pit_loss
 from f1_strategy.simulation.replay import build_competitor_replay, reconstruct_position
 from f1_strategy.simulation.rules import candidate_id, validate_candidate
 from f1_strategy.simulation.simulator import _uncertainty_summary, _update_recursive_features
 
 
-def simulation_config(tmp_path: Path) -> AppConfig:
-    model_run_dir = "data/warehouse/model_artifacts/phase3c/20260624T054123Z_fresh_holdout"
+def simulation_config(tmp_path: Path, model_run_dir: Path) -> AppConfig:
     return AppConfig.model_validate(
         {
             "corpus": {
@@ -27,9 +26,9 @@ def simulation_config(tmp_path: Path) -> AppConfig:
             },
             "openf1": {"api_base_url": "https://api.openf1.org/v1"},
             "paths": {
-                "raw_dir": "data/raw",
-                "processed_dir": "data/processed",
-                "warehouse_dir": "data/warehouse",
+                "raw_dir": tmp_path / "raw",
+                "processed_dir": tmp_path / "processed",
+                "warehouse_dir": tmp_path / "warehouse",
             },
             "simulation": {
                 "model_run_dir": model_run_dir,
@@ -40,8 +39,10 @@ def simulation_config(tmp_path: Path) -> AppConfig:
     )
 
 
-def test_phase3c_loader_clean_process_validation(tmp_path: Path) -> None:
-    config = simulation_config(tmp_path)
+def test_phase3c_loader_clean_process_validation(
+    tmp_path: Path, phase3c_artifact_dir: Path
+) -> None:
+    config = simulation_config(tmp_path, phase3c_artifact_dir)
     loader = PaceComponentLoader(config)
     report = loader.validate_clean_process()
     assert report["passed"] is True
@@ -49,14 +50,19 @@ def test_phase3c_loader_clean_process_validation(tmp_path: Path) -> None:
     assert len(loader.features) == 31
 
 
-def test_artifact_checksum_failure_is_detectable(tmp_path: Path) -> None:
-    source = Path("data/warehouse/model_artifacts/phase3c/20260624T054123Z_fresh_holdout")
+def test_artifact_checksum_failure_is_detectable(
+    tmp_path: Path, phase3c_artifact_dir: Path
+) -> None:
+    source = phase3c_artifact_dir
     copied = tmp_path / "tampered"
     shutil.copytree(source, copied)
     original = sha256_path(copied / "phase3c_model.joblib")
     with (copied / "phase3c_model.joblib").open("ab") as file:
         file.write(b"tamper")
     assert sha256_path(copied / "phase3c_model.joblib") != original
+    config = simulation_config(tmp_path, copied)
+    with pytest.raises(PaceArtifactError, match="checksum mismatch"):
+        PaceComponentLoader(config)
 
 
 def test_deterministic_candidate_ids() -> None:
@@ -112,7 +118,10 @@ def test_pit_loss_excludes_selected_driver_future_stop(
     )
     monkeypatch.setattr("f1_strategy.simulation.pit_loss.pit_events", lambda _: events)
     estimate = estimate_pit_loss(
-        simulation_config(tmp_path), session_key=1, driver_number=44, decision_lap=10
+        simulation_config(tmp_path, tmp_path / "unused-model"),
+        session_key=1,
+        driver_number=44,
+        decision_lap=10,
     )
     assert estimate.estimate_seconds == 22.0
     assert estimate.excluded_driver_number == 44
@@ -134,14 +143,19 @@ def test_pit_loss_fallback_hierarchy_uses_global_when_needed(
     )
     monkeypatch.setattr("f1_strategy.simulation.pit_loss.pit_events", lambda _: events)
     estimate = estimate_pit_loss(
-        simulation_config(tmp_path), session_key=1, driver_number=44, decision_lap=10
+        simulation_config(tmp_path, tmp_path / "unused-model"),
+        session_key=1,
+        driver_number=44,
+        decision_lap=10,
     )
     assert estimate.source_level == "global_historical"
     assert estimate.estimate_seconds == 20.0
 
 
-def test_recursive_feature_update_progresses_tyre_and_history(tmp_path: Path) -> None:
-    config = simulation_config(tmp_path)
+def test_recursive_feature_update_progresses_tyre_and_history(
+    tmp_path: Path, phase3c_artifact_dir: Path
+) -> None:
+    config = simulation_config(tmp_path, phase3c_artifact_dir)
     loader = PaceComponentLoader(config)
     base = pd.Series(
         {
@@ -189,8 +203,8 @@ def test_competitor_replay_and_position_reconstruction() -> None:
     assert snapshot.valid_competitor_count == 2
 
 
-def test_uncertainty_draws_are_deterministic(tmp_path: Path) -> None:
-    config = simulation_config(tmp_path)
+def test_uncertainty_draws_are_deterministic(tmp_path: Path, phase3c_artifact_dir: Path) -> None:
+    config = simulation_config(tmp_path, phase3c_artifact_dir)
     loader = PaceComponentLoader(config)
     first = _uncertainty_summary(config, 5000.0, loader)
     second = _uncertainty_summary(config, 5000.0, loader)
@@ -199,8 +213,8 @@ def test_uncertainty_draws_are_deterministic(tmp_path: Path) -> None:
 
 
 def test_configuration_hash_changes_with_locked_policy(tmp_path: Path) -> None:
-    config = simulation_config(tmp_path)
-    changed = simulation_config(tmp_path)
+    config = simulation_config(tmp_path, tmp_path / "unused-model")
+    changed = simulation_config(tmp_path, tmp_path / "unused-model")
     changed.simulation.max_fallback_rate = 0.1
     assert config_hash(config) != config_hash(changed)
 
