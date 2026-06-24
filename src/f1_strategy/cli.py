@@ -35,6 +35,22 @@ from f1_strategy.modeling.phase3c import (
     evaluate_robustness,
     validate_phase3c_artifacts,
 )
+from f1_strategy.simulation.phase4b import (
+    build_phase4b_dataset,
+    run_accounting_oracle,
+    run_candidate_support_audit,
+    run_competitor_replay_validation,
+    run_error_decomposition,
+    run_fallback_audit,
+    run_fresh_holdout_replay,
+    run_pit_loss_validation,
+    run_ranking_stability,
+    run_rejoin_evaluation,
+    run_rollout_comparison,
+    run_traffic_sensitivity,
+    run_uncertainty_validation,
+    write_time_specification,
+)
 from f1_strategy.simulation.simulator import (
     backtest_simulator,
     build_simulation_dataset,
@@ -341,6 +357,104 @@ def cmd_validate_simulator_artifacts(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_phase4b_time_spec(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = write_time_specification(config)
+    print(f"Saved Phase 4B time specification: {path}")
+    return 0
+
+
+def cmd_phase4b_build_dataset(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = build_phase4b_dataset(config)
+    print(f"Saved Phase 4B simulation dataset: {path}")
+    return 0
+
+
+def cmd_phase4b_accounting_oracle(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_accounting_oracle(config)
+    print(f"Saved historical accounting oracle: {path}")
+    return 0
+
+
+def cmd_phase4b_error_decomposition(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_error_decomposition(config)
+    print(f"Saved replay error decomposition: {path}")
+    return 0
+
+
+def cmd_phase4b_rollout_comparison(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_rollout_comparison(config)
+    print(f"Saved teacher-forced versus recursive replay report: {path}")
+    return 0
+
+
+def cmd_phase4b_pit_loss_validation(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_pit_loss_validation(config)
+    print(f"Saved pit-loss validation report: {path}")
+    return 0
+
+
+def cmd_phase4b_rejoin_evaluation(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_rejoin_evaluation(config)
+    print(f"Saved rejoin-position evaluation: {path}")
+    return 0
+
+
+def cmd_phase4b_competitor_validation(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_competitor_replay_validation(config)
+    print(f"Saved competitor replay validation: {path}")
+    return 0
+
+
+def cmd_phase4b_candidate_support(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_candidate_support_audit(config)
+    print(f"Saved candidate support audit: {path}")
+    return 0
+
+
+def cmd_phase4b_fallback_audit(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_fallback_audit(config)
+    print(f"Saved fallback audit: {path}")
+    return 0
+
+
+def cmd_phase4b_traffic_sensitivity(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_traffic_sensitivity(config)
+    print(f"Saved traffic sensitivity report: {path}")
+    return 0
+
+
+def cmd_phase4b_uncertainty_validation(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_uncertainty_validation(config)
+    print(f"Saved uncertainty validation report: {path}")
+    return 0
+
+
+def cmd_phase4b_ranking_stability(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_ranking_stability(config)
+    print(f"Saved strategy ranking stability report: {path}")
+    return 0
+
+
+def cmd_phase4b_fresh_holdout(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_fresh_holdout_replay(config)
+    print(f"Saved fresh simulator holdout report: {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="f1-strategy")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -380,6 +494,20 @@ def build_parser() -> argparse.ArgumentParser:
         ("backtest-simulator", cmd_backtest_simulator),
         ("evaluate-simulator-test", cmd_evaluate_simulator_test),
         ("validate-simulator-artifacts", cmd_validate_simulator_artifacts),
+        ("phase4b-time-spec", cmd_phase4b_time_spec),
+        ("phase4b-build-dataset", cmd_phase4b_build_dataset),
+        ("phase4b-accounting-oracle", cmd_phase4b_accounting_oracle),
+        ("phase4b-error-decomposition", cmd_phase4b_error_decomposition),
+        ("phase4b-rollout-comparison", cmd_phase4b_rollout_comparison),
+        ("phase4b-pit-loss-validation", cmd_phase4b_pit_loss_validation),
+        ("phase4b-rejoin-evaluation", cmd_phase4b_rejoin_evaluation),
+        ("phase4b-competitor-validation", cmd_phase4b_competitor_validation),
+        ("phase4b-candidate-support", cmd_phase4b_candidate_support),
+        ("phase4b-fallback-audit", cmd_phase4b_fallback_audit),
+        ("phase4b-traffic-sensitivity", cmd_phase4b_traffic_sensitivity),
+        ("phase4b-uncertainty-validation", cmd_phase4b_uncertainty_validation),
+        ("phase4b-ranking-stability", cmd_phase4b_ranking_stability),
+        ("phase4b-fresh-holdout", cmd_phase4b_fresh_holdout),
     ):
         command = subparsers.add_parser(name)
         command.add_argument("--config", required=True)

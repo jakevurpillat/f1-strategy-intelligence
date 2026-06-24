@@ -73,6 +73,20 @@ uv run f1-strategy simulate-strategy --config configs/simulation.yaml --session-
 uv run f1-strategy backtest-simulator --config configs/simulation.yaml
 uv run f1-strategy evaluate-simulator-test --config configs/simulation.yaml
 uv run f1-strategy validate-simulator-artifacts --config configs/simulation.yaml
+uv run f1-strategy phase4b-time-spec --config configs/simulation.yaml
+uv run f1-strategy phase4b-build-dataset --config configs/simulation.yaml
+uv run f1-strategy phase4b-accounting-oracle --config configs/simulation.yaml
+uv run f1-strategy phase4b-error-decomposition --config configs/simulation.yaml
+uv run f1-strategy phase4b-rollout-comparison --config configs/simulation.yaml
+uv run f1-strategy phase4b-pit-loss-validation --config configs/simulation.yaml
+uv run f1-strategy phase4b-rejoin-evaluation --config configs/simulation.yaml
+uv run f1-strategy phase4b-competitor-validation --config configs/simulation.yaml
+uv run f1-strategy phase4b-candidate-support --config configs/simulation.yaml
+uv run f1-strategy phase4b-fallback-audit --config configs/simulation.yaml
+uv run f1-strategy phase4b-traffic-sensitivity --config configs/simulation.yaml
+uv run f1-strategy phase4b-uncertainty-validation --config configs/simulation.yaml
+uv run f1-strategy phase4b-ranking-stability --config configs/simulation.yaml
+uv run f1-strategy phase4b-fresh-holdout --config configs/simulation.yaml
 ```
 
 Use `--force` to overwrite existing raw and processed outputs for the same
@@ -260,6 +274,37 @@ See:
 - [docs/strategy_rules.md](docs/strategy_rules.md)
 - [docs/uncertainty_methodology.md](docs/uncertainty_methodology.md)
 - [docs/simulator_evaluation_report.md](docs/simulator_evaluation_report.md)
+
+## Phase 4B
+
+Phase 4B diagnoses Phase 4A replay drift. It formalizes simulation time
+semantics, adds a historical accounting oracle, decomposes replay error,
+compares teacher-forced and recursive rollout, validates pit loss and rejoin
+position estimates, audits candidate support and fallback behavior, and checks
+traffic/ranking/uncertainty stability.
+
+The historical accounting oracle passes, which means the large replay errors
+are not explained by a basic clock-origin mismatch. The simulator is still not
+dashboard-ready: recursive drift, rejoin-position error, candidate support, and
+uncertainty calibration remain too weak for honest comparative visualization.
+
+See:
+
+- [docs/simulation_time_specification.md](docs/simulation_time_specification.md)
+- [docs/phase4a_failure_analysis.md](docs/phase4a_failure_analysis.md)
+- [docs/replay_error_decomposition_report.md](docs/replay_error_decomposition_report.md)
+- [docs/teacher_forced_vs_recursive_report.md](docs/teacher_forced_vs_recursive_report.md)
+- [docs/replay_baseline_report.md](docs/replay_baseline_report.md)
+- [docs/pit_loss_validation_report.md](docs/pit_loss_validation_report.md)
+- [docs/rejoin_position_evaluation.md](docs/rejoin_position_evaluation.md)
+- [docs/competitor_replay_validation.md](docs/competitor_replay_validation.md)
+- [docs/candidate_support_report.md](docs/candidate_support_report.md)
+- [docs/fallback_report.md](docs/fallback_report.md)
+- [docs/traffic_sensitivity_report.md](docs/traffic_sensitivity_report.md)
+- [docs/uncertainty_validation_report.md](docs/uncertainty_validation_report.md)
+- [docs/ranking_stability_report.md](docs/ranking_stability_report.md)
+- [docs/fresh_simulator_holdout_protocol.md](docs/fresh_simulator_holdout_protocol.md)
+- [docs/dashboard_readiness_decision.md](docs/dashboard_readiness_decision.md)
 
 ## Raw Caching
 
