@@ -51,6 +51,23 @@ from f1_strategy.simulation.phase4b import (
     run_uncertainty_validation,
     write_time_specification,
 )
+from f1_strategy.simulation.phase4c import (
+    run_candidate_feasibility_audit,
+    run_component_gate_report,
+    run_counterfactual_rejoin_evaluation,
+    run_fallback_classification,
+    run_frozen_model_feature_parity,
+    run_pit_loss_estimator_evaluation,
+    run_pit_loss_outlier_audit,
+    run_pit_transition_reconciliation,
+    run_recursive_ablations,
+    run_recursive_state_audit,
+    run_rejoin_oracle_evaluation,
+    run_teacher_forced_parity,
+    run_uncertainty_calibration,
+    validate_phase4c_artifacts,
+    write_lap_type_policy,
+)
 from f1_strategy.simulation.simulator import (
     backtest_simulator,
     build_simulation_dataset,
@@ -455,6 +472,111 @@ def cmd_phase4b_fresh_holdout(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_phase4c_feature_parity(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_frozen_model_feature_parity(config)
+    print(f"Saved Phase 4C frozen-model feature parity report: {path}")
+    return 0
+
+
+def cmd_phase4c_teacher_forced_parity(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_teacher_forced_parity(config)
+    print(f"Saved Phase 4C teacher-forced parity report: {path}")
+    return 0
+
+
+def cmd_phase4c_lap_type_policy(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = write_lap_type_policy(config)
+    print(f"Saved Phase 4C lap-type policy: {path}")
+    return 0
+
+
+def cmd_phase4c_recursive_state_audit(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_recursive_state_audit(config)
+    print(f"Saved Phase 4C recursive-state audit: {path}")
+    return 0
+
+
+def cmd_phase4c_recursive_ablations(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_recursive_ablations(config)
+    print(f"Saved Phase 4C recursive ablation report: {path}")
+    return 0
+
+
+def cmd_phase4c_pit_loss_outliers(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_pit_loss_outlier_audit(config)
+    print(f"Saved Phase 4C pit-loss outlier audit: {path}")
+    return 0
+
+
+def cmd_phase4c_pit_loss_estimator(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_pit_loss_estimator_evaluation(config)
+    print(f"Saved Phase 4C pit-loss estimator evaluation: {path}")
+    return 0
+
+
+def cmd_phase4c_pit_transition(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_pit_transition_reconciliation(config)
+    print(f"Saved Phase 4C pit-transition reconciliation: {path}")
+    return 0
+
+
+def cmd_phase4c_rejoin_oracles(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_rejoin_oracle_evaluation(config)
+    print(f"Saved Phase 4C rejoin oracle evaluation: {path}")
+    return 0
+
+
+def cmd_phase4c_counterfactual_rejoin(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_counterfactual_rejoin_evaluation(config)
+    print(f"Saved Phase 4C counterfactual rejoin evaluation: {path}")
+    return 0
+
+
+def cmd_phase4c_candidate_feasibility(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_candidate_feasibility_audit(config)
+    print(f"Saved Phase 4C candidate feasibility audit: {path}")
+    return 0
+
+
+def cmd_phase4c_fallback_classification(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_fallback_classification(config)
+    print(f"Saved Phase 4C fallback classification: {path}")
+    return 0
+
+
+def cmd_phase4c_uncertainty_calibration(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_uncertainty_calibration(config)
+    print(f"Saved Phase 4C uncertainty calibration report: {path}")
+    return 0
+
+
+def cmd_phase4c_component_gates(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_component_gate_report(config)
+    print(f"Saved Phase 4C component gate report: {path}")
+    return 0
+
+
+def cmd_phase4c_validate_artifacts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = validate_phase4c_artifacts(config)
+    print(f"Validated Phase 4C artifacts: {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="f1-strategy")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -508,6 +630,21 @@ def build_parser() -> argparse.ArgumentParser:
         ("phase4b-uncertainty-validation", cmd_phase4b_uncertainty_validation),
         ("phase4b-ranking-stability", cmd_phase4b_ranking_stability),
         ("phase4b-fresh-holdout", cmd_phase4b_fresh_holdout),
+        ("phase4c-feature-parity", cmd_phase4c_feature_parity),
+        ("phase4c-teacher-forced-parity", cmd_phase4c_teacher_forced_parity),
+        ("phase4c-lap-type-policy", cmd_phase4c_lap_type_policy),
+        ("phase4c-recursive-state-audit", cmd_phase4c_recursive_state_audit),
+        ("phase4c-recursive-ablations", cmd_phase4c_recursive_ablations),
+        ("phase4c-pit-loss-outliers", cmd_phase4c_pit_loss_outliers),
+        ("phase4c-pit-loss-estimator", cmd_phase4c_pit_loss_estimator),
+        ("phase4c-pit-transition", cmd_phase4c_pit_transition),
+        ("phase4c-rejoin-oracles", cmd_phase4c_rejoin_oracles),
+        ("phase4c-counterfactual-rejoin", cmd_phase4c_counterfactual_rejoin),
+        ("phase4c-candidate-feasibility", cmd_phase4c_candidate_feasibility),
+        ("phase4c-fallback-classification", cmd_phase4c_fallback_classification),
+        ("phase4c-uncertainty-calibration", cmd_phase4c_uncertainty_calibration),
+        ("phase4c-component-gates", cmd_phase4c_component_gates),
+        ("phase4c-validate-artifacts", cmd_phase4c_validate_artifacts),
     ):
         command = subparsers.add_parser(name)
         command.add_argument("--config", required=True)

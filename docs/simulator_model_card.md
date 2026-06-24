@@ -1,4 +1,4 @@
-# Phase 4A Simulator System Card
+# Phase 4A-4C Simulator System Card
 
 Intended use: educational, non-commercial retrospective exploration of Formula
 1 pit timing and tyre-compound alternatives for one selected historical driver.
@@ -19,3 +19,10 @@ traffic, historically replayed competitor behavior, limited support for wet or
 red-flag conditions, and uncertainty estimates that are scenario summaries
 rather than calibrated probabilities.
 
+Phase 4C status: frozen-model feature parity and teacher-forced prediction
+parity pass, but the simulator fails the component readiness gate. Pit-loss
+estimation remains too sensitive to abnormal timing observations, the
+counterfactual rejoin estimator is weak, uncertainty intervals are
+under-calibrated, and no fresh simulator holdout exists in the cached corpus.
+The simulator should not be used for strategy ranking or a dashboard phase
+until those components are corrected and revalidated.

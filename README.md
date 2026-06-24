@@ -4,7 +4,8 @@ The project is a staged Formula 1 data engineering and analytical science
 portfolio project. Phase 1 established one-race OpenF1 ingestion and a local
 warehouse; Phase 3A/3A.5 adds a leakage-safe multi-race modeling corpus and
 transparent baselines; Phase 3B/3C adds disciplined residual modeling and
-model-artifact governance; Phase 4A adds a guarded historical replay simulator.
+model-artifact governance; Phase 4A adds a guarded historical replay simulator;
+Phase 4B/4C audit simulator errors and component readiness.
 
 OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
 uses OpenF1 for educational, non-commercial analysis and preserves source
@@ -24,6 +25,9 @@ Implemented:
 - Feature audit, boosted residual models, rolling-origin tuning, ablations, and
   model-card artifacts
 - Guarded semi-counterfactual historical strategy replay for one selected driver
+- Simulator component audits for frozen-model parity, recursive drift, pit-loss
+  robustness, rejoin reconstruction, candidate feasibility, fallback behavior,
+  and uncertainty calibration
 - CLI commands, tests, linting, typing, and CI
 
 Not implemented:
@@ -87,6 +91,21 @@ uv run f1-strategy phase4b-traffic-sensitivity --config configs/simulation.yaml
 uv run f1-strategy phase4b-uncertainty-validation --config configs/simulation.yaml
 uv run f1-strategy phase4b-ranking-stability --config configs/simulation.yaml
 uv run f1-strategy phase4b-fresh-holdout --config configs/simulation.yaml
+uv run f1-strategy phase4c-feature-parity --config configs/simulation.yaml
+uv run f1-strategy phase4c-teacher-forced-parity --config configs/simulation.yaml
+uv run f1-strategy phase4c-lap-type-policy --config configs/simulation.yaml
+uv run f1-strategy phase4c-recursive-state-audit --config configs/simulation.yaml
+uv run f1-strategy phase4c-recursive-ablations --config configs/simulation.yaml
+uv run f1-strategy phase4c-pit-loss-outliers --config configs/simulation.yaml
+uv run f1-strategy phase4c-pit-loss-estimator --config configs/simulation.yaml
+uv run f1-strategy phase4c-pit-transition --config configs/simulation.yaml
+uv run f1-strategy phase4c-rejoin-oracles --config configs/simulation.yaml
+uv run f1-strategy phase4c-counterfactual-rejoin --config configs/simulation.yaml
+uv run f1-strategy phase4c-candidate-feasibility --config configs/simulation.yaml
+uv run f1-strategy phase4c-fallback-classification --config configs/simulation.yaml
+uv run f1-strategy phase4c-uncertainty-calibration --config configs/simulation.yaml
+uv run f1-strategy phase4c-component-gates --config configs/simulation.yaml
+uv run f1-strategy phase4c-validate-artifacts --config configs/simulation.yaml
 ```
 
 Use `--force` to overwrite existing raw and processed outputs for the same
@@ -251,6 +270,20 @@ See:
 - [docs/phase3c_fresh_holdout_report.md](docs/phase3c_fresh_holdout_report.md)
 - [docs/phase3c_model_card.md](docs/phase3c_model_card.md)
 - [docs/strategy_simulation_readiness.md](docs/strategy_simulation_readiness.md)
+
+## Phase 4C
+
+Phase 4C does not add a dashboard or expand simulator scope. It introduces
+component-correction diagnostics and a hard component gate. The frozen Phase 3C
+model parity checks pass exactly, but the simulator is not cleared for strategy
+ranking: pit-loss estimation remains too fragile, uncertainty intervals are
+under-calibrated, and the cached corpus has no fresh simulator holdout beyond
+the already observed sessions.
+
+See:
+
+- [docs/phase4c_component_validation.md](docs/phase4c_component_validation.md)
+- [docs/phase4c_component_readiness_decision.md](docs/phase4c_component_readiness_decision.md)
 
 ## Phase 4A
 

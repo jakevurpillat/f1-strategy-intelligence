@@ -26,3 +26,15 @@ Recommended next improvements before expanding scope:
 - driver-specific recent pace features
 - a limited simulator scope that explicitly represents uncertainty and fallback
   behavior
+
+## Phase 4C Update
+
+Phase 4C adds component-correction diagnostics after the initial Phase 4A/4B
+prototype. The updated simulator-level decision is stricter:
+
+Decision: stop before strategy ranking and dashboard work.
+
+The frozen pace component parity checks pass, but pit-loss robustness,
+counterfactual rejoin quality, uncertainty calibration, and lack of a fresh
+simulator holdout prevent a reliable strategy-ranking claim. See
+[phase4c_component_readiness_decision.md](phase4c_component_readiness_decision.md).
