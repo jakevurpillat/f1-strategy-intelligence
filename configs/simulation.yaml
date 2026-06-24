@@ -1,0 +1,61 @@
+corpus:
+  seasons:
+    - 2023
+    - 2024
+  meeting_keys: null
+  meeting_name_filters: null
+  session_type: Race
+  exclude_meeting_keys:
+    - 1140
+    - 1209
+  continue_on_error: true
+  max_sessions: 36
+  split_train_until: null
+  split_validation_until: null
+  split_train_fraction: 0.7
+  split_validation_fraction: 0.15
+  min_train_sessions: 12
+  min_validation_sessions: 3
+  min_test_sessions: 3
+
+openf1:
+  api_base_url: https://api.openf1.org/v1
+  request_timeout_seconds: 30
+  requests_per_minute: 30
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  warehouse_dir: data/warehouse
+
+logging:
+  log_level: INFO
+
+simulation:
+  model_run_dir: data/warehouse/model_artifacts/phase3c/20260624T054123Z_fresh_holdout
+  output_dir: data/warehouse/simulator_artifacts
+  environment_mode: historical_replay
+  random_seed: 202504
+  earliest_pit_offset: 1
+  latest_pit_offset: 10
+  pit_lap_interval: 1
+  allowed_next_compounds:
+    - SOFT
+    - MEDIUM
+    - HARD
+  minimum_stint_length: 5
+  maximum_candidate_count: 24
+  include_actual_strategy: true
+  traffic_scenarios:
+    - none
+    - low
+    - moderate
+    - high
+  default_traffic_scenario: none
+  max_fallback_rate: 0.35
+  uncertainty_draws: 100
+  uncertainty_block_length: 3
+  simulator_test_session_count: 3
+  decision_points_per_session: 2
+  max_backtest_decision_points: 24
+  max_test_decision_points: 12

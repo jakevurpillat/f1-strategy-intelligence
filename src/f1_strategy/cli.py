@@ -35,6 +35,15 @@ from f1_strategy.modeling.phase3c import (
     evaluate_robustness,
     validate_phase3c_artifacts,
 )
+from f1_strategy.simulation.simulator import (
+    backtest_simulator,
+    build_simulation_dataset,
+    evaluate_pit_loss,
+    evaluate_untouched_simulator_test,
+    run_strategy_simulation,
+    validate_simulation_dataset,
+    validate_simulator_artifacts,
+)
 from f1_strategy.utils.logging import configure_logging
 from f1_strategy.validation.quality import validate_processed
 from f1_strategy.warehouse.builder import build_warehouse
@@ -278,6 +287,60 @@ def cmd_test_marts(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_build_simulation_dataset(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = build_simulation_dataset(config)
+    print(f"Saved simulation dataset manifest: {path}")
+    return 0
+
+
+def cmd_validate_simulation_dataset(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = validate_simulation_dataset(config)
+    print(f"Saved simulation dataset validation: {path}")
+    return 0
+
+
+def cmd_estimate_pit_loss(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_pit_loss(config)
+    print(f"Saved pit-loss evaluation: {path}")
+    return 0
+
+
+def cmd_simulate_strategy(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = run_strategy_simulation(
+        config,
+        session_key=args.session_key,
+        driver_number=args.driver_number,
+        decision_lap=args.decision_lap,
+    )
+    print(f"Saved simulator run: {path}")
+    return 0
+
+
+def cmd_backtest_simulator(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = backtest_simulator(config)
+    print(f"Saved simulator backtest: {path}")
+    return 0
+
+
+def cmd_evaluate_simulator_test(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_untouched_simulator_test(config)
+    print(f"Saved untouched simulator-test evaluation: {path}")
+    return 0
+
+
+def cmd_validate_simulator_artifacts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = validate_simulator_artifacts(config)
+    print(f"Validated simulator artifacts: {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="f1-strategy")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -310,10 +373,21 @@ def build_parser() -> argparse.ArgumentParser:
         ("phase3c-evaluate-robustness", cmd_phase3c_evaluate_robustness),
         ("phase3c-evaluate-holdout", cmd_phase3c_evaluate_holdout),
         ("phase3c-validate-artifacts", cmd_phase3c_validate_artifacts),
+        ("build-simulation-dataset", cmd_build_simulation_dataset),
+        ("validate-simulation-dataset", cmd_validate_simulation_dataset),
+        ("estimate-pit-loss", cmd_estimate_pit_loss),
+        ("simulate-strategy", cmd_simulate_strategy),
+        ("backtest-simulator", cmd_backtest_simulator),
+        ("evaluate-simulator-test", cmd_evaluate_simulator_test),
+        ("validate-simulator-artifacts", cmd_validate_simulator_artifacts),
     ):
         command = subparsers.add_parser(name)
         command.add_argument("--config", required=True)
         command.add_argument("--force", action="store_true")
+        if name == "simulate-strategy":
+            command.add_argument("--session-key", required=True, type=int)
+            command.add_argument("--driver-number", required=True, type=int)
+            command.add_argument("--decision-lap", required=True, type=int)
         command.set_defaults(handler=handler)
     return parser
 

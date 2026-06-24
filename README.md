@@ -3,8 +3,8 @@
 The project is a staged Formula 1 data engineering and analytical science
 portfolio project. Phase 1 established one-race OpenF1 ingestion and a local
 warehouse; Phase 3A/3A.5 adds a leakage-safe multi-race modeling corpus and
-transparent baselines; Phase 3B adds disciplined boosted residual modeling and
-model-artifact governance.
+transparent baselines; Phase 3B/3C adds disciplined residual modeling and
+model-artifact governance; Phase 4A adds a guarded historical replay simulator.
 
 OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
 uses OpenF1 for educational, non-commercial analysis and preserves source
@@ -23,14 +23,15 @@ Implemented:
 - Leakage-safe modeling corpus and baseline benchmark
 - Feature audit, boosted residual models, rolling-origin tuning, ablations, and
   model-card artifacts
+- Guarded semi-counterfactual historical strategy replay for one selected driver
 - CLI commands, tests, linting, typing, and CI
 
 Not implemented:
 
-- Race strategy simulation
 - Streamlit or dashboarding
 - Cloud orchestration
 - Live-race prediction or automated deployment
+- Safety-car forecasting, mechanical-failure modeling, or live race operations
 
 ## Setup
 
@@ -65,6 +66,13 @@ uv run f1-strategy run-ablations --config configs/modeling.yaml
 uv run f1-strategy evaluate-model --config configs/modeling.yaml
 uv run f1-strategy explain-model --config configs/modeling.yaml
 uv run f1-strategy validate-model-artifacts --config configs/modeling.yaml
+uv run f1-strategy build-simulation-dataset --config configs/simulation.yaml
+uv run f1-strategy validate-simulation-dataset --config configs/simulation.yaml
+uv run f1-strategy estimate-pit-loss --config configs/simulation.yaml
+uv run f1-strategy simulate-strategy --config configs/simulation.yaml --session-key 7953 --driver-number 1 --decision-lap 3
+uv run f1-strategy backtest-simulator --config configs/simulation.yaml
+uv run f1-strategy evaluate-simulator-test --config configs/simulation.yaml
+uv run f1-strategy validate-simulator-artifacts --config configs/simulation.yaml
 ```
 
 Use `--force` to overwrite existing raw and processed outputs for the same
@@ -229,6 +237,29 @@ See:
 - [docs/phase3c_fresh_holdout_report.md](docs/phase3c_fresh_holdout_report.md)
 - [docs/phase3c_model_card.md](docs/phase3c_model_card.md)
 - [docs/strategy_simulation_readiness.md](docs/strategy_simulation_readiness.md)
+
+## Phase 4A
+
+Phase 4A is a guarded historical replay simulator. Given a historical race,
+selected driver, decision lap, candidate pit lap, and next dry compound, it
+simulates the selected driver's future laps with the frozen Phase 3C pace
+component while replaying all competitors from observed historical trajectories.
+
+The simulator is semi-counterfactual only: competitor behavior is historically
+replayed, not predicted; alternative strategy outcomes are model-based
+estimates, not causal facts; historical future weather/race-control information
+is used only in `historical_replay` mode; traffic and overtaking are simplified.
+The project remains educational and is not suitable for live race operations.
+
+See:
+
+- [docs/simulator_architecture.md](docs/simulator_architecture.md)
+- [docs/simulation_contract.md](docs/simulation_contract.md)
+- [docs/pit_loss_methodology.md](docs/pit_loss_methodology.md)
+- [docs/competitor_replay_methodology.md](docs/competitor_replay_methodology.md)
+- [docs/strategy_rules.md](docs/strategy_rules.md)
+- [docs/uncertainty_methodology.md](docs/uncertainty_methodology.md)
+- [docs/simulator_evaluation_report.md](docs/simulator_evaluation_report.md)
 
 ## Raw Caching
 
