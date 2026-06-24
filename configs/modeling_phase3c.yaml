@@ -1,0 +1,32 @@
+corpus:
+  seasons:
+    - 2023
+    - 2024
+  meeting_keys: null
+  meeting_name_filters: null
+  session_type: Race
+  exclude_meeting_keys:
+    - 1140
+    - 1209
+  continue_on_error: true
+  max_sessions: 36
+  split_train_until: null
+  split_validation_until: null
+  split_train_fraction: 0.7
+  split_validation_fraction: 0.15
+  min_train_sessions: 12
+  min_validation_sessions: 3
+  min_test_sessions: 3
+
+openf1:
+  api_base_url: https://api.openf1.org/v1
+  request_timeout_seconds: 30
+  requests_per_minute: 30
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  warehouse_dir: data/warehouse
+
+logging:
+  log_level: INFO

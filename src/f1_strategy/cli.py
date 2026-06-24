@@ -27,6 +27,14 @@ from f1_strategy.modeling.phase3b import (
     tune_boosted,
     validate_model_artifacts,
 )
+from f1_strategy.modeling.phase3c import (
+    audit_lightgbm_failure,
+    audit_tuning_objective,
+    create_holdout_manifest,
+    evaluate_fresh_holdout,
+    evaluate_robustness,
+    validate_phase3c_artifacts,
+)
 from f1_strategy.utils.logging import configure_logging
 from f1_strategy.validation.quality import validate_processed
 from f1_strategy.warehouse.builder import build_warehouse
@@ -211,6 +219,48 @@ def cmd_validate_model_artifacts(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_phase3c_holdout_manifest(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = create_holdout_manifest(config)
+    print(f"Saved Phase 3C holdout manifest: {path}")
+    return 0
+
+
+def cmd_phase3c_audit_lightgbm(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = audit_lightgbm_failure(config)
+    print(f"Saved Phase 3C LightGBM failure audit: {path}")
+    return 0
+
+
+def cmd_phase3c_audit_tuning(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = audit_tuning_objective(config)
+    print(f"Saved Phase 3C tuning-objective audit: {path}")
+    return 0
+
+
+def cmd_phase3c_evaluate_robustness(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_robustness(config)
+    print(f"Saved Phase 3C robustness evaluation: {path}")
+    return 0
+
+
+def cmd_phase3c_evaluate_holdout(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_fresh_holdout(config)
+    print(f"Saved Phase 3C fresh holdout evaluation: {path}")
+    return 0
+
+
+def cmd_phase3c_validate_artifacts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = validate_phase3c_artifacts(config)
+    print(f"Validated Phase 3C artifacts: {path}")
+    return 0
+
+
 def cmd_build_marts(args: argparse.Namespace) -> int:
     config = _config_from_args(args)
     path = build_marts(config)
@@ -254,6 +304,12 @@ def build_parser() -> argparse.ArgumentParser:
         ("evaluate-model", cmd_evaluate_model),
         ("explain-model", cmd_explain_model),
         ("validate-model-artifacts", cmd_validate_model_artifacts),
+        ("phase3c-holdout-manifest", cmd_phase3c_holdout_manifest),
+        ("phase3c-audit-lightgbm", cmd_phase3c_audit_lightgbm),
+        ("phase3c-audit-tuning", cmd_phase3c_audit_tuning),
+        ("phase3c-evaluate-robustness", cmd_phase3c_evaluate_robustness),
+        ("phase3c-evaluate-holdout", cmd_phase3c_evaluate_holdout),
+        ("phase3c-validate-artifacts", cmd_phase3c_validate_artifacts),
     ):
         command = subparsers.add_parser(name)
         command.add_argument("--config", required=True)

@@ -58,3 +58,16 @@ uv run f1-strategy validate-model-artifacts --config configs/modeling.yaml
 On macOS, LightGBM may require OpenMP runtime support. If importing LightGBM
 fails with a missing `libomp.dylib`, install `libomp` with Homebrew before
 running the boosted-model commands.
+
+Phase 3C uses the expanded config:
+
+```bash
+uv run f1-strategy ingest-corpus --config configs/modeling_phase3c.yaml
+uv run f1-strategy build-corpus --config configs/modeling_phase3c.yaml
+uv run f1-strategy build-model-dataset --config configs/modeling_phase3c.yaml
+uv run f1-strategy validate-model-dataset --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-holdout-manifest --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-evaluate-robustness --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-evaluate-holdout --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-validate-artifacts --config configs/modeling_phase3c.yaml
+```

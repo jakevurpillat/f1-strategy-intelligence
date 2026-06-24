@@ -197,6 +197,39 @@ See:
 - [docs/final_model_evaluation_report.md](docs/final_model_evaluation_report.md)
 - [docs/model_card.md](docs/model_card.md)
 
+## Phase 3C
+
+Phase 3C expands the corpus with later 2024 races, labels the old Phase 3B test
+set as historical observed data, and creates a fresh chronological holdout. It
+selects a conservative HistGradientBoosting residual model with feature set D,
+residual shrinkage, and deterministic fallbacks.
+
+The fresh holdout result supports an initial Phase 4 pace component with
+guardrails: the model beats the zero-residual anchor on all residual-eligible
+fresh holdout sessions, but it is only roughly competitive with the previous-lap
+baseline. It is still not a complete strategy model.
+
+```bash
+uv run f1-strategy phase3c-holdout-manifest --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-audit-lightgbm --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-audit-tuning --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-evaluate-robustness --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-evaluate-holdout --config configs/modeling_phase3c.yaml
+uv run f1-strategy phase3c-validate-artifacts --config configs/modeling_phase3c.yaml
+```
+
+See:
+
+- [docs/phase3b_failure_analysis.md](docs/phase3b_failure_analysis.md)
+- [docs/tuning_objective_audit.md](docs/tuning_objective_audit.md)
+- [docs/fresh_holdout_protocol.md](docs/fresh_holdout_protocol.md)
+- [docs/conservative_model_design.md](docs/conservative_model_design.md)
+- [docs/shrinkage_clipping_fallback_report.md](docs/shrinkage_clipping_fallback_report.md)
+- [docs/robustness_evaluation_report.md](docs/robustness_evaluation_report.md)
+- [docs/phase3c_fresh_holdout_report.md](docs/phase3c_fresh_holdout_report.md)
+- [docs/phase3c_model_card.md](docs/phase3c_model_card.md)
+- [docs/strategy_simulation_readiness.md](docs/strategy_simulation_readiness.md)
+
 ## Raw Caching
 
 Raw cache fingerprints are SHA-256 hashes over:

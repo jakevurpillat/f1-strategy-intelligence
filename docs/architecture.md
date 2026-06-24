@@ -80,3 +80,9 @@ serialization validation.
 
 Boosted models remain local artifacts only. There is no simulator, dashboard,
 cloud job runner, live predictor, or deployment path in Phase 3B.
+
+Phase 3C adds robustness analysis and a fresh chronological holdout. It writes
+artifacts under `data/warehouse/model_artifacts/phase3c/`, including the
+holdout manifest, failure audit, tuning-objective audit, robustness search,
+locked candidate, fresh holdout predictions, and clean-process serialization
+validation. Phase 3C still does not add the strategy simulator or dashboard.
