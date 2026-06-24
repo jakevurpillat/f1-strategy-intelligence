@@ -7,8 +7,8 @@
     "configs/portfolio.yaml": "a431e2883f944b4eaadb4bdd12f60aadb4ef9ccdb108961c734580e2ba012018",
     "configs/simulation.yaml": "e9a4b17df417024683941ad617300c8effc831af01d78ea81bf65b4e60c2bee3"
   },
-  "generated_at_utc": "2026-06-24T16:28:12.238372+00:00",
-  "git_commit": "b311793e98eedf4a17ed5d9b6b00b351cc721c13",
+  "generated_at_utc": "2026-06-24T16:29:24.467677+00:00",
+  "git_commit": "68b22bef94a1875d3c8d68aaae58ce142b7347ff",
   "git_dirty": true,
   "python_version": "3.14.5 (v3.14.5:5607950ef23, May 10 2026, 07:38:09) [Clang 21.0.0 (clang-2100.0.123.102)]",
   "test_status": {
