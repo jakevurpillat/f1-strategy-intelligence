@@ -1,0 +1,14 @@
+[
+  {
+    "air_temperature": 29.5,
+    "date": "2023-09-17T12:00:00.000000+00:00",
+    "humidity": 73,
+    "meeting_key": 1219,
+    "pressure": 1012.1,
+    "rainfall": 0,
+    "session_key": 9165,
+    "track_temperature": 37.2,
+    "wind_direction": 180,
+    "wind_speed": 1.4
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "compound": "MEDIUM",
+    "driver_number": 55,
+    "lap_end": 20,
+    "lap_start": 1,
+    "meeting_key": 1219,
+    "session_key": 9165,
+    "stint_number": 1,
+    "tyre_age_at_start": 0
+  },
+  {
+    "compound": "MEDIUM",
+    "driver_number": 4,
+    "lap_end": 20,
+    "lap_start": 1,
+    "meeting_key": 1219,
+    "session_key": 9165,
+    "stint_number": 1,
+    "tyre_age_at_start": 0
+  },
+  {
+    "compound": "SOFT",
+    "driver_number": 22,
+    "lap_end": null,
+    "lap_start": null,
+    "meeting_key": 1219,
+    "session_key": 9165,
+    "stint_number": 1,
+    "tyre_age_at_start": 0
+  }
+]

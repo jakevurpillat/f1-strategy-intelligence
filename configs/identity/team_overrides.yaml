@@ -1,0 +1,45 @@
+teams:
+  - source_team_name_key: red bull racing
+    canonical_team_key: red_bull_racing
+    canonical_team_name: Red Bull Racing
+    review_note: Stable reviewed team key for OpenF1 Red Bull spellings.
+  - source_team_name_key: oracle red bull racing
+    canonical_team_key: red_bull_racing
+    canonical_team_name: Red Bull Racing
+    review_note: Stable reviewed team key for OpenF1 Red Bull spellings.
+  - source_team_name_key: rb
+    canonical_team_key: rb
+    canonical_team_name: RB
+    review_note: Stable reviewed team key for the Racing Bulls/AlphaTauri lineage.
+  - source_team_name_key: alphatauri
+    canonical_team_key: rb
+    canonical_team_name: RB
+    review_note: Stable reviewed team key for the Racing Bulls/AlphaTauri lineage.
+  - source_team_name_key: visa cash app rb
+    canonical_team_key: rb
+    canonical_team_name: RB
+    review_note: Stable reviewed team key for the Racing Bulls/AlphaTauri lineage.
+  - source_team_name_key: aston martin
+    canonical_team_key: aston_martin
+    canonical_team_name: Aston Martin
+    review_note: Stable reviewed team key for Aston Martin spellings.
+  - source_team_name_key: aston martin aramco mercedes
+    canonical_team_key: aston_martin
+    canonical_team_name: Aston Martin
+    review_note: Stable reviewed team key for Aston Martin spellings.
+  - source_team_name_key: mercedes
+    canonical_team_key: mercedes
+    canonical_team_name: Mercedes
+    review_note: Stable reviewed team key for Mercedes spellings.
+  - source_team_name_key: mercedes-amg
+    canonical_team_key: mercedes
+    canonical_team_name: Mercedes
+    review_note: Stable reviewed team key for Mercedes spellings.
+  - source_team_name_key: ferrari
+    canonical_team_key: ferrari
+    canonical_team_name: Ferrari
+    review_note: Stable reviewed team key.
+  - source_team_name_key: mclaren
+    canonical_team_key: mclaren
+    canonical_team_name: McLaren
+    review_note: Stable reviewed team key.

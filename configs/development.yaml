@@ -1,0 +1,18 @@
+race:
+  year: 2023
+  meeting_key: 1219
+  meeting_name: null
+  session_type: Race
+
+openf1:
+  api_base_url: https://api.openf1.org/v1
+  request_timeout_seconds: 30
+  requests_per_minute: 30
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  warehouse_dir: data/warehouse
+
+logging:
+  log_level: INFO

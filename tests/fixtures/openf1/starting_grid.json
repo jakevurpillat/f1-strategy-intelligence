@@ -1,0 +1,23 @@
+[
+  {
+    "driver_number": 55,
+    "lap_duration": 90.984,
+    "meeting_key": 1219,
+    "position": 1,
+    "session_key": 9161
+  },
+  {
+    "driver_number": 4,
+    "lap_duration": 91.270,
+    "meeting_key": 1219,
+    "position": 4,
+    "session_key": 9161
+  },
+  {
+    "driver_number": 18,
+    "lap_duration": null,
+    "meeting_key": 1219,
+    "position": 20,
+    "session_key": 9161
+  }
+]

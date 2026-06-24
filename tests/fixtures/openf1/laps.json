@@ -1,0 +1,38 @@
+[
+  {
+    "date_start": "2023-09-17T12:05:00.000000+00:00",
+    "driver_number": 55,
+    "duration_sector_1": 33.1,
+    "duration_sector_2": 42.2,
+    "duration_sector_3": 34.3,
+    "i1_speed": 285,
+    "i2_speed": 260,
+    "is_pit_out_lap": false,
+    "lap_duration": 109.6,
+    "lap_number": 1,
+    "meeting_key": 1219,
+    "segments_sector_1": [2049, 2049],
+    "segments_sector_2": [2049, 2049],
+    "segments_sector_3": [2048, 2048],
+    "session_key": 9165,
+    "st_speed": 292
+  },
+  {
+    "date_start": "2023-09-17T12:05:01.000000+00:00",
+    "driver_number": 4,
+    "duration_sector_1": 33.2,
+    "duration_sector_2": 42.4,
+    "duration_sector_3": 34.5,
+    "i1_speed": 284,
+    "i2_speed": 259,
+    "is_pit_out_lap": false,
+    "lap_duration": 110.1,
+    "lap_number": 1,
+    "meeting_key": 1219,
+    "segments_sector_1": [2049, 2049],
+    "segments_sector_2": [2049, 2049],
+    "segments_sector_3": [2048, 2048],
+    "session_key": 9165,
+    "st_speed": 290
+  }
+]

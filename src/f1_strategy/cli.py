@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from f1_strategy.config.settings import AppConfig, load_config
+from f1_strategy.ingestion.corpus import (
+    build_corpus,
+    discover_corpus_sessions,
+    ingest_corpus,
+    write_corpus_coverage_report,
+)
+from f1_strategy.ingestion.pipeline import IngestionPipeline, ensure_paths, ingest_from_config
+from f1_strategy.modeling.baselines import evaluate_baselines
+from f1_strategy.modeling.dataset import (
+    build_model_dataset,
+    validate_model_dataset,
+    write_eligibility_report,
+)
+from f1_strategy.utils.logging import configure_logging
+from f1_strategy.validation.quality import validate_processed
+from f1_strategy.warehouse.builder import build_warehouse
+from f1_strategy.warehouse.marts import build_marts, run_mart_tests
+
+
+def _config_from_args(args: argparse.Namespace) -> AppConfig:
+    config = load_config(Path(args.config))
+    configure_logging(config.logging.log_level)
+    ensure_paths(config)
+    return config
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    session = ingest_from_config(config, force=args.force)
+    print(f"Ingested session_key={session.session_key} meeting_key={session.meeting_key}")
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    pipeline = IngestionPipeline(config)
+    try:
+        session = pipeline.discover_session(force=False)
+    finally:
+        pipeline.close()
+    report = validate_processed(config, session)
+    print(
+        f"Validation report: {report.report_path} "
+        f"(fatal={report.fatal_count}, warnings={report.warning_count})"
+    )
+    return 1 if report.fatal_count else 0
+
+
+def cmd_build_warehouse(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    pipeline = IngestionPipeline(config)
+    try:
+        session = pipeline.discover_session(force=False)
+    finally:
+        pipeline.close()
+    path = build_warehouse(config, session)
+    print(f"Built warehouse: {path}")
+    return 0
+
+
+def cmd_run_all(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    session = ingest_from_config(config, force=args.force)
+    report = validate_processed(config, session)
+    print(
+        f"Validation report: {report.report_path} "
+        f"(fatal={report.fatal_count}, warnings={report.warning_count})"
+    )
+    if report.fatal_count:
+        return 1
+    path = build_warehouse(config, session)
+    print(f"Built warehouse: {path}")
+    return 0
+
+
+def cmd_discover_sessions(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    sessions = discover_corpus_sessions(config)
+    print(f"Discovered {len(sessions)} sessions")
+    for session in sessions:
+        print(
+            f"{session.season} meeting_key={session.meeting_key} "
+            f"session_key={session.session_key} {session.meeting_name}"
+        )
+    return 0
+
+
+def cmd_ingest_corpus(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    sessions = ingest_corpus(config, force=args.force)
+    failures = [session for session in sessions if session.status != "success"]
+    print(f"Ingested corpus sessions={len(sessions)} failures={len(failures)}")
+    return 1 if failures and not (config.corpus and config.corpus.continue_on_error) else 0
+
+
+def cmd_build_corpus(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = build_corpus(config)
+    print(f"Built corpus warehouse and marts: {path}")
+    return 0
+
+
+def cmd_corpus_coverage(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = write_corpus_coverage_report(config)
+    print(f"Saved corpus coverage report: {path}")
+    return 0
+
+
+def cmd_build_model_dataset(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = build_model_dataset(config)
+    print(f"Built model dataset in warehouse: {path}")
+    return 0
+
+
+def cmd_validate_model_dataset(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    failures = validate_model_dataset(config)
+    if failures:
+        for failure in failures:
+            print(f"FAIL {failure}")
+        return 1
+    print("Model dataset leakage checks passed")
+    return 0
+
+
+def cmd_audit_eligibility(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = write_eligibility_report(config)
+    print(f"Saved eligibility report: {path}")
+    return 0
+
+
+def cmd_evaluate_baselines(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = evaluate_baselines(config)
+    print(f"Saved baseline artifacts: {path}")
+    return 0
+
+
+def cmd_build_marts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    path = build_marts(config)
+    print(f"Built marts in warehouse: {path}")
+    return 0
+
+
+def cmd_test_marts(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    results = run_mart_tests(config)
+    failed = [result for result in results if not result.passed]
+    for result in results:
+        status = "PASS" if result.passed else "FAIL"
+        print(f"{status} {result.check_name}: {result.detail}")
+    return 1 if failed else 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="f1-strategy")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for name, handler in (
+        ("ingest", cmd_ingest),
+        ("validate", cmd_validate),
+        ("build-warehouse", cmd_build_warehouse),
+        ("run-all", cmd_run_all),
+        ("build-marts", cmd_build_marts),
+        ("test-marts", cmd_test_marts),
+        ("discover-sessions", cmd_discover_sessions),
+        ("ingest-corpus", cmd_ingest_corpus),
+        ("build-corpus", cmd_build_corpus),
+        ("corpus-coverage", cmd_corpus_coverage),
+        ("build-model-dataset", cmd_build_model_dataset),
+        ("validate-model-dataset", cmd_validate_model_dataset),
+        ("audit-eligibility", cmd_audit_eligibility),
+        ("evaluate-baselines", cmd_evaluate_baselines),
+    ):
+        command = subparsers.add_parser(name)
+        command.add_argument("--config", required=True)
+        command.add_argument("--force", action="store_true")
+        command.set_defaults(handler=handler)
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+    return int(args.handler(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

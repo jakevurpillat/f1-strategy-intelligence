@@ -1,0 +1,19 @@
+[
+  {
+    "circuit_key": 61,
+    "circuit_short_name": "Singapore",
+    "country_code": "SGP",
+    "country_key": 157,
+    "country_name": "Singapore",
+    "date_end": "2023-09-17T14:00:00+00:00",
+    "date_start": "2023-09-17T12:00:00+00:00",
+    "gmt_offset": "08:00:00",
+    "is_cancelled": false,
+    "location": "Marina Bay",
+    "meeting_key": 1219,
+    "session_key": 9165,
+    "session_name": "Race",
+    "session_type": "Race",
+    "year": 2023
+  }
+]

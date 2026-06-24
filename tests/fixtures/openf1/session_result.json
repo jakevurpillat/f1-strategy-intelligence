@@ -1,0 +1,28 @@
+[
+  {
+    "classified": true,
+    "dnf": false,
+    "dns": false,
+    "driver_number": 55,
+    "dsq": false,
+    "duration": "1:46:37.418",
+    "gap_to_leader": null,
+    "meeting_key": 1219,
+    "number_of_laps": 62,
+    "position": 1,
+    "session_key": 9165
+  },
+  {
+    "classified": true,
+    "dnf": false,
+    "dns": false,
+    "driver_number": 4,
+    "dsq": false,
+    "duration": null,
+    "gap_to_leader": 0.812,
+    "meeting_key": 1219,
+    "number_of_laps": 62,
+    "position": 2,
+    "session_key": 9165
+  }
+]

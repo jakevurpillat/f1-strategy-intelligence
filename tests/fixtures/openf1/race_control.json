@@ -1,0 +1,14 @@
+[
+  {
+    "category": "Flag",
+    "date": "2023-09-17T12:00:00.000000+00:00",
+    "driver_number": null,
+    "flag": "GREEN",
+    "lap_number": 1,
+    "meeting_key": 1219,
+    "message": "GREEN LIGHT - PIT EXIT OPEN",
+    "scope": "Track",
+    "sector": null,
+    "session_key": 9165
+  }
+]

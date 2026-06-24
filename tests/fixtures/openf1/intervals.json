@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2023-09-17T12:00:05.000000+00:00",
+    "driver_number": 55,
+    "gap_to_leader": null,
+    "interval": null,
+    "meeting_key": 1219,
+    "session_key": 9165
+  },
+  {
+    "date": "2023-09-17T12:00:05.000000+00:00",
+    "driver_number": 4,
+    "gap_to_leader": 0.8,
+    "interval": 0.8,
+    "meeting_key": 1219,
+    "session_key": 9165
+  }
+]

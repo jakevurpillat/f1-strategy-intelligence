@@ -1,0 +1,16 @@
+[
+  {
+    "circuit_key": 61,
+    "circuit_short_name": "Singapore",
+    "country_code": "SGP",
+    "country_key": 157,
+    "country_name": "Singapore",
+    "date_start": "2023-09-15T09:30:00+00:00",
+    "gmt_offset": "08:00:00",
+    "location": "Marina Bay",
+    "meeting_key": 1219,
+    "meeting_name": "Singapore Grand Prix",
+    "meeting_official_name": "FORMULA 1 SINGAPORE AIRLINES SINGAPORE GRAND PRIX 2023",
+    "year": 2023
+  }
+]

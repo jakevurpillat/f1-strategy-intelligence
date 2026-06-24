@@ -1,0 +1,172 @@
+# F1 Strategy Intelligence Platform
+
+The project is a staged Formula 1 data engineering and analytical science
+portfolio project. Phase 1 established one-race OpenF1 ingestion and a local
+warehouse; Phase 3A/3A.5 adds a leakage-safe multi-race modeling corpus and
+transparent baselines only.
+
+OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
+uses OpenF1 for educational, non-commercial analysis and preserves source
+attribution in raw metadata and the DuckDB `pipeline_metadata` table.
+
+## Scope
+
+Implemented:
+
+- Config-driven historical Grand Prix race ingestion
+- Immutable raw JSON responses with canonical request fingerprints
+- Processed Parquet datasets
+- Endpoint-specific validation checks
+- Local DuckDB warehouse tables
+- Analytical strategy marts and mart data-quality tests
+- CLI commands, tests, linting, typing, and CI
+
+Not implemented in Phase 1:
+
+- Machine learning
+- Race strategy simulation
+- Streamlit or dashboarding
+- Cloud orchestration
+
+## Setup
+
+```bash
+uv sync
+```
+
+## Run
+
+The default config targets the completed 2023 Singapore Grand Prix Race session.
+Session discovery fails if the configured meeting/session filters return zero or
+multiple rows.
+
+```bash
+uv run f1-strategy ingest --config configs/development.yaml
+uv run f1-strategy validate --config configs/development.yaml
+uv run f1-strategy build-warehouse --config configs/development.yaml
+uv run f1-strategy run-all --config configs/development.yaml
+uv run f1-strategy build-marts --config configs/development.yaml
+uv run f1-strategy test-marts --config configs/development.yaml
+uv run f1-strategy discover-sessions --config configs/portfolio.yaml
+uv run f1-strategy ingest-corpus --config configs/portfolio.yaml
+uv run f1-strategy build-corpus --config configs/portfolio.yaml
+uv run f1-strategy build-model-dataset --config configs/portfolio.yaml
+uv run f1-strategy validate-model-dataset --config configs/portfolio.yaml
+uv run f1-strategy evaluate-baselines --config configs/portfolio.yaml
+```
+
+Use `--force` to overwrite existing raw and processed outputs for the same
+canonical request fingerprint.
+
+## Quality Commands
+
+```bash
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy src
+uv run pytest
+```
+
+Install uv from a fresh machine with the official installer or package manager
+documented by Astral:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv sync
+```
+
+## Data Layout
+
+Raw responses:
+
+```text
+data/raw/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/endpoint=name/<fingerprint>.json
+data/raw/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/endpoint=name/<fingerprint>.metadata.json
+```
+
+Processed Parquet:
+
+```text
+data/processed/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/<endpoint>.parquet
+```
+
+Warehouse:
+
+```text
+data/warehouse/f1_strategy.duckdb
+```
+
+## Endpoint Grain and Candidate Keys
+
+The pipeline validates duplicates with endpoint-specific candidate keys:
+
+| Dataset | Grain | Candidate key |
+| --- | --- | --- |
+| meetings / dim_meeting | One row per meeting | `meeting_key` |
+| sessions / dim_session | One row per session | `session_key` |
+| drivers / dim_driver | One row per session-driver | `session_key`, `driver_number` |
+| dim_driver_identity | One row per meeting-driver identity observed in drivers, result, or grid | `meeting_key`, `driver_number` |
+| laps / fact_lap | One row per driver lap | `session_key`, `driver_number`, `lap_number` |
+| stints / fact_stint | One row per driver tyre stint | `session_key`, `driver_number`, `stint_number` |
+| pit / fact_pit_stop | One row per driver pit event lap | `session_key`, `driver_number`, `lap_number` |
+| position / fact_position | One timestamped driver position observation | `session_key`, `driver_number`, `date` |
+| intervals / fact_interval | One timestamped driver interval observation | `session_key`, `driver_number`, `date` |
+| weather / fact_weather | One timestamped session weather observation | `session_key`, `date` |
+| race_control / fact_race_control | One race-control message event | `session_key`, `date`, `category`, `message`, `_source_row_hash` |
+| session_result / fact_session_result | One result row per classified driver | `session_key`, `driver_number` |
+| starting_grid / fact_starting_grid | One starting-grid row per grid-defining session-driver | `session_key`, `driver_number` |
+
+OpenF1 does not expose a guaranteed event id for race-control messages; the
+listed race-control key includes deterministic source-row identity because
+actual responses can repeat timestamp/category/message combinations.
+
+For `starting_grid`, actual OpenF1 responses can return the qualifying
+`session_key` rather than the race `session_key`. Sprint weekends can return
+multiple grid sessions for one meeting, so the processed candidate key is
+`session_key + driver_number`.
+
+The default Singapore 2023 race has 19 race-session drivers/results and 20
+starting-grid rows. Driver 18 is preserved as a grid-only identity in
+`dim_driver_identity`.
+
+## Phase 2 Marts
+
+Analytical marts are documented in [docs/sql_marts.md](docs/sql_marts.md):
+
+- `mart_clean_race_laps`
+- `mart_driver_stints`
+- `mart_pit_stop_analysis`
+- `mart_compound_pace_baseline`
+- `mart_race_control_periods`
+- `mart_race_state_by_lap`
+
+The primary mart, `mart_race_state_by_lap`, has exactly one row per
+`session_key + driver_number + lap_number`.
+
+## Phase 3A/3A.5
+
+Phase 3A adds a multi-race corpus, cross-race identity tables, a leakage-safe
+lap-pace modeling dataset, chronological session splits, and transparent
+baselines. Phase 3A.5 expands the default modeling corpus to 24 completed Grand
+Prix Race sessions from 2023-2024 and changes the target to a residual against
+strictly prior in-session pace. It does not add boosted models, simulation, or a
+dashboard. See:
+
+- [docs/identity_model.md](docs/identity_model.md)
+- [docs/multi_race_corpus.md](docs/multi_race_corpus.md)
+- [docs/modeling_dataset.md](docs/modeling_dataset.md)
+- [docs/leakage_prevention.md](docs/leakage_prevention.md)
+- [docs/baseline_evaluation.md](docs/baseline_evaluation.md)
+- [docs/reproducibility.md](docs/reproducibility.md)
+
+## Raw Caching
+
+Raw cache fingerprints are SHA-256 hashes over:
+
+- API version
+- Endpoint
+- Sorted query parameters
+
+Different filters for the same endpoint therefore write separate raw files and
+metadata. Re-running without `--force` reuses matching cached raw responses and
+does not make another API call.
