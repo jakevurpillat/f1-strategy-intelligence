@@ -898,7 +898,7 @@ def validate_phase3c_artifacts(config: AppConfig, *, run_dir: Path | None = None
         )
     bundle = joblib.load(model_path)
     predictions_path = run_dir / "fresh_holdout_predictions.csv"
-    predictions = pd.read_csv(predictions_path)
+    predictions = pd.read_csv(predictions_path, low_memory=False)
     selected = predictions[predictions["model"] == "phase3c_conservative_hgb"].copy()
     input_path = run_dir / "serialization_validation_input.parquet"
     output_path = run_dir / "serialization_validation_predictions.json"

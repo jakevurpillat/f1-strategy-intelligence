@@ -1,117 +1,205 @@
 # F1 Strategy Intelligence Platform
 
-The project is a staged Formula 1 data engineering and analytical science
-portfolio project. Phase 1 established one-race OpenF1 ingestion and a local
-warehouse; Phase 3A/3A.5 adds a leakage-safe multi-race modeling corpus and
-transparent baselines; Phase 3B/3C adds disciplined residual modeling and
-model-artifact governance; Phase 4A adds a guarded historical replay simulator;
-Phase 4B/4C audit simulator errors and component readiness.
+The F1 Strategy Intelligence Platform is a Python data engineering and
+analytical science portfolio project that turns historical Formula 1 race data
+from OpenF1 into a reproducible local analytics system. It demonstrates
+config-driven ingestion, immutable raw storage, Parquet processing, dimensional
+DuckDB modeling, data-quality tests, leakage-safe machine-learning evaluation,
+artifact governance, and a guarded historical simulator experiment. The final
+release conclusion is intentionally conservative: the data platform and pace
+modeling workflow work, but simulator components for pit loss, counterfactual
+rejoin position, and terminal uncertainty failed the release gate, so the
+project does not present strategy recommendations.
 
-OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
-uses OpenF1 for educational, non-commercial analysis and preserves source
-attribution in raw metadata and the DuckDB `pipeline_metadata` table.
+## Key Engineering Outcomes
 
-## Scope
+- Built a reproducible OpenF1 ingestion pipeline with deterministic raw caching.
+- Modeled a local DuckDB warehouse with dimensions, facts, and analytical marts.
+- Created a leakage-safe lap-pace modeling dataset with chronological session
+  splits and baseline comparisons.
+- Froze and validated a conservative nonlinear pace component with serialization
+  parity checks.
+- Built an experimental historical replay simulator and then rejected strategy
+  recommendation claims when component validation failed.
+- Added release verification, offline demo, documentation, CI checks, static
+  typing, linting, and test coverage.
 
-Implemented:
+## Architecture Diagram
 
-- Config-driven historical Grand Prix race ingestion
-- Immutable raw JSON responses with canonical request fingerprints
-- Processed Parquet datasets
-- Endpoint-specific validation checks
-- Local DuckDB warehouse tables
-- Analytical strategy marts and mart data-quality tests
-- Leakage-safe modeling corpus and baseline benchmark
-- Feature audit, boosted residual models, rolling-origin tuning, ablations, and
-  model-card artifacts
-- Guarded semi-counterfactual historical strategy replay for one selected driver
-- Simulator component audits for frozen-model parity, recursive drift, pit-loss
-  robustness, rejoin reconstruction, candidate feasibility, fallback behavior,
-  and uncertainty calibration
-- CLI commands, tests, linting, typing, and CI
-
-Not implemented:
-
-- Streamlit or dashboarding
-- Cloud orchestration
-- Live-race prediction or automated deployment
-- Safety-car forecasting, mechanical-failure modeling, or live race operations
-
-## Setup
-
-```bash
-uv sync
+```mermaid
+flowchart LR
+  A["OpenF1 API<br/>unofficial community data"] --> B["Immutable raw JSON<br/>fingerprinted requests"]
+  B --> C["Validated Parquet<br/>endpoint-specific grains"]
+  C --> D["DuckDB warehouse<br/>dimensions and facts"]
+  D --> E["Analytical marts<br/>race state, stints, pit stops"]
+  E --> F["Model dataset<br/>feature cutoff before target lap"]
+  F --> G["Baselines and nonlinear evaluation<br/>session-aware metrics"]
+  G --> H["Frozen pace artifact<br/>validated serialization"]
+  H --> I["Experimental simulator diagnostics<br/>component release gate"]
 ```
 
-## Run
+## Data Flow
 
-The default config targets the completed 2023 Singapore Grand Prix Race session.
-Session discovery fails if the configured meeting/session filters return zero or
-multiple rows.
+1. Configuration selects one race or a historical corpus.
+2. OpenF1 responses are cached unchanged in `data/raw/` with request
+   fingerprints and metadata.
+3. Processed endpoint tables are written as Parquet in `data/processed/`.
+4. DuckDB warehouse tables are built from reviewed SQL definitions.
+5. Analytical marts combine lap, stint, pit, position, interval, weather, race
+   control, grid, and result data at documented grains.
+6. The modeling dataset only uses features available before the target lap
+   begins.
+7. Model and simulator artifacts are written under ignored warehouse artifact
+   directories and validated by checksum.
 
-```bash
-uv run f1-strategy ingest --config configs/development.yaml
-uv run f1-strategy validate --config configs/development.yaml
-uv run f1-strategy build-warehouse --config configs/development.yaml
-uv run f1-strategy run-all --config configs/development.yaml
-uv run f1-strategy build-marts --config configs/development.yaml
-uv run f1-strategy test-marts --config configs/development.yaml
-uv run f1-strategy discover-sessions --config configs/portfolio.yaml
-uv run f1-strategy ingest-corpus --config configs/portfolio.yaml
-uv run f1-strategy build-corpus --config configs/portfolio.yaml
-uv run f1-strategy build-model-dataset --config configs/portfolio.yaml
-uv run f1-strategy validate-model-dataset --config configs/portfolio.yaml
-uv run f1-strategy evaluate-baselines --config configs/portfolio.yaml
-uv run f1-strategy benchmark-report --config configs/modeling.yaml
-uv run f1-strategy audit-features --config configs/modeling.yaml
-uv run f1-strategy train-boosted --config configs/modeling.yaml
-uv run f1-strategy tune-boosted --config configs/modeling.yaml
-uv run f1-strategy run-ablations --config configs/modeling.yaml
-uv run f1-strategy evaluate-model --config configs/modeling.yaml
-uv run f1-strategy explain-model --config configs/modeling.yaml
-uv run f1-strategy validate-model-artifacts --config configs/modeling.yaml
-uv run f1-strategy build-simulation-dataset --config configs/simulation.yaml
-uv run f1-strategy validate-simulation-dataset --config configs/simulation.yaml
-uv run f1-strategy estimate-pit-loss --config configs/simulation.yaml
-uv run f1-strategy simulate-strategy --config configs/simulation.yaml --session-key 7953 --driver-number 1 --decision-lap 3
-uv run f1-strategy backtest-simulator --config configs/simulation.yaml
-uv run f1-strategy evaluate-simulator-test --config configs/simulation.yaml
-uv run f1-strategy validate-simulator-artifacts --config configs/simulation.yaml
-uv run f1-strategy phase4b-time-spec --config configs/simulation.yaml
-uv run f1-strategy phase4b-build-dataset --config configs/simulation.yaml
-uv run f1-strategy phase4b-accounting-oracle --config configs/simulation.yaml
-uv run f1-strategy phase4b-error-decomposition --config configs/simulation.yaml
-uv run f1-strategy phase4b-rollout-comparison --config configs/simulation.yaml
-uv run f1-strategy phase4b-pit-loss-validation --config configs/simulation.yaml
-uv run f1-strategy phase4b-rejoin-evaluation --config configs/simulation.yaml
-uv run f1-strategy phase4b-competitor-validation --config configs/simulation.yaml
-uv run f1-strategy phase4b-candidate-support --config configs/simulation.yaml
-uv run f1-strategy phase4b-fallback-audit --config configs/simulation.yaml
-uv run f1-strategy phase4b-traffic-sensitivity --config configs/simulation.yaml
-uv run f1-strategy phase4b-uncertainty-validation --config configs/simulation.yaml
-uv run f1-strategy phase4b-ranking-stability --config configs/simulation.yaml
-uv run f1-strategy phase4b-fresh-holdout --config configs/simulation.yaml
-uv run f1-strategy phase4c-feature-parity --config configs/simulation.yaml
-uv run f1-strategy phase4c-teacher-forced-parity --config configs/simulation.yaml
-uv run f1-strategy phase4c-lap-type-policy --config configs/simulation.yaml
-uv run f1-strategy phase4c-recursive-state-audit --config configs/simulation.yaml
-uv run f1-strategy phase4c-recursive-ablations --config configs/simulation.yaml
-uv run f1-strategy phase4c-pit-loss-outliers --config configs/simulation.yaml
-uv run f1-strategy phase4c-pit-loss-estimator --config configs/simulation.yaml
-uv run f1-strategy phase4c-pit-transition --config configs/simulation.yaml
-uv run f1-strategy phase4c-rejoin-oracles --config configs/simulation.yaml
-uv run f1-strategy phase4c-counterfactual-rejoin --config configs/simulation.yaml
-uv run f1-strategy phase4c-candidate-feasibility --config configs/simulation.yaml
-uv run f1-strategy phase4c-fallback-classification --config configs/simulation.yaml
-uv run f1-strategy phase4c-uncertainty-calibration --config configs/simulation.yaml
-uv run f1-strategy phase4c-component-gates --config configs/simulation.yaml
-uv run f1-strategy phase4c-validate-artifacts --config configs/simulation.yaml
+## Main Warehouse Tables And Marts
+
+```mermaid
+erDiagram
+  DIM_MEETING ||--o{ DIM_SESSION : contains
+  DIM_SESSION ||--o{ DIM_DRIVER : has
+  DIM_SESSION ||--o{ FACT_LAP : records
+  DIM_SESSION ||--o{ FACT_STINT : records
+  DIM_SESSION ||--o{ FACT_PIT_STOP : records
+  DIM_SESSION ||--o{ FACT_POSITION : records
+  DIM_SESSION ||--o{ FACT_INTERVAL : records
+  DIM_SESSION ||--o{ FACT_WEATHER : records
+  DIM_SESSION ||--o{ FACT_RACE_CONTROL : records
+  DIM_SESSION ||--o{ FACT_SESSION_RESULT : records
+  DIM_SESSION ||--o{ FACT_STARTING_GRID : records
+  FACT_LAP ||--o{ MART_RACE_STATE_BY_LAP : feeds
+  FACT_STINT ||--o{ MART_DRIVER_STINTS : feeds
+  FACT_PIT_STOP ||--o{ MART_PIT_STOP_ANALYSIS : feeds
+  MART_RACE_STATE_BY_LAP ||--o{ MART_LAP_PACE_MODEL_DATASET : feeds
 ```
 
-Use `--force` to overwrite existing raw and processed outputs for the same
-canonical request fingerprint.
+Principal marts:
 
-## Quality Commands
+- `mart_clean_race_laps`
+- `mart_driver_stints`
+- `mart_pit_stop_analysis`
+- `mart_compound_pace_baseline`
+- `mart_race_control_periods`
+- `mart_race_state_by_lap`
+- `mart_lap_pace_model_dataset`
+
+## Machine-Learning Task
+
+The modeling task predicts:
+
+```text
+target_pace_residual_seconds
+```
+
+using only information available immediately before the target lap begins.
+Absolute lap time is reconstructed as:
+
+```text
+predicted_lap_duration_seconds =
+  prior_pace_anchor_seconds + predicted_pace_residual_seconds
+```
+
+The release pace component is a conservative
+`HistGradientBoostingRegressor` using the approved 31-feature Feature Set D
+from Phase 3C. It is treated as a pace component, not a race-strategy model.
+
+```mermaid
+flowchart LR
+  A["Feature cutoff<br/>before target lap"] --> B["Leakage-safe dataset"]
+  B --> C["Chronological<br/>session split"]
+  C --> D["Baselines<br/>anchor, previous lap, ridge"]
+  C --> E["Nonlinear models<br/>HGB and LightGBM experiments"]
+  D --> F["Session-aware evaluation"]
+  E --> F
+  F --> G["Frozen conservative pace artifact"]
+```
+
+## Evaluation Design
+
+- Complete sessions are split chronologically.
+- Preprocessing, encoders, and baseline statistics are fit on training data only.
+- Model selection uses development and validation sessions.
+- Fresh holdout evaluation is performed once after model configuration is
+  locked.
+- Metrics include row-weighted MAE/RMSE, equally weighted session metrics,
+  paired session wins/losses, confidence intervals, and artifact
+  serialization checks.
+
+## Verified Results
+
+| Area | Metric | Verified result |
+| --- | --- | --- |
+| Data engineering | Sessions processed | 35 race sessions |
+| Data engineering | Fact-lap count | 39,074 rows |
+| Data engineering | Model-dataset count | 39,074 rows |
+| Data engineering | Residual-eligible targets | 20,202 rows |
+| Data engineering | Data-quality status | Mart tests pass; model leakage checks pass |
+| Data engineering | Idempotency status | Cached one-race workflow reruns from raw fingerprints |
+| Modeling | Chronological split | Complete-session chronological split |
+| Modeling | Strongest simple baseline | Previous valid lap, fresh-holdout MAE `0.680196s` |
+| Modeling | Selected nonlinear pace component | Conservative HGB, fresh-holdout MAE `0.721094s` |
+| Modeling | Anchor comparison | HGB beat zero-residual anchor on 8 of 8 sessions |
+| Modeling | Previous-lap comparison | HGB won 4 and lost 4 sessions versus previous lap |
+| Modeling | Serialization | Clean-process Phase 3C validation passed |
+| Simulator diagnostics | Accounting oracle | Max absolute error `1.82e-12s` |
+| Simulator diagnostics | Frozen-model parity | Passed, max prediction delta `0.0s` |
+| Simulator diagnostics | Counterfactual rejoin MAE | `9.0722` positions |
+| Simulator diagnostics | Pit-loss error | Median absolute `0.6000s`; mean absolute `114.7834s` |
+| Simulator diagnostics | Uncertainty coverage | `0.0` in Phase 4C calibration audit |
+| Simulator diagnostics | Readiness decision | Release gate failed; no recommendation UI |
+
+## Simulator Experiment And Release Gate
+
+The simulator is an experimental historical replay system. It simulates one
+selected driver's future laps with the frozen pace component while competitors
+remain observed historical trajectories. It does not predict competitor
+responses, safety cars, mechanical failures, or live race decisions.
+
+```mermaid
+flowchart TD
+  A["Frozen Phase 3C pace model"] --> B["Recursive rollout"]
+  C["Pit-loss component"] --> F["Component validation"]
+  D["Observed competitor replay"] --> F
+  B --> F
+  E["Uncertainty interval"] --> F
+  F --> G{"Release gate"}
+  G -->|failed| H["No strategy recommendation UI"]
+  G -->|requires fixes| I["Pit loss, rejoin, uncertainty"]
+```
+
+Release-gate result:
+
+- Accounting and frozen-model parity checks passed.
+- Pit-loss estimation failed robustness checks because outliers dominate mean
+  error.
+- Counterfactual rejoin prediction was not directionally reliable enough.
+- Terminal uncertainty intervals were under-calibrated.
+- No fresh simulator holdout was available in the cached corpus.
+
+The simulator is therefore documented as an engineering experiment, not a
+strategy recommender.
+
+## Reproducibility Instructions
+
+Install dependencies:
+
+```bash
+uv sync --frozen
+```
+
+Run the offline portfolio demo:
+
+```bash
+uv run f1-strategy demo
+```
+
+Run release verification:
+
+```bash
+uv run f1-strategy verify-release
+```
+
+Run quality checks:
 
 ```bash
 uv run ruff format --check .
@@ -120,233 +208,95 @@ uv run mypy src
 uv run pytest
 ```
 
-Install uv from a fresh machine with the official installer or package manager
-documented by Astral:
+Run the one-race workflow:
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv sync
+uv run f1-strategy run-all --config configs/development.yaml
 ```
 
-## Data Layout
-
-Raw responses:
-
-```text
-data/raw/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/endpoint=name/<fingerprint>.json
-data/raw/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/endpoint=name/<fingerprint>.metadata.json
-```
-
-Processed Parquet:
-
-```text
-data/processed/openf1/year=YYYY/meeting_key=XXXX/session_key=YYYY/<endpoint>.parquet
-```
-
-Warehouse:
-
-```text
-data/warehouse/f1_strategy.duckdb
-```
-
-## Endpoint Grain and Candidate Keys
-
-The pipeline validates duplicates with endpoint-specific candidate keys:
-
-| Dataset | Grain | Candidate key |
-| --- | --- | --- |
-| meetings / dim_meeting | One row per meeting | `meeting_key` |
-| sessions / dim_session | One row per session | `session_key` |
-| drivers / dim_driver | One row per session-driver | `session_key`, `driver_number` |
-| dim_driver_identity | One row per meeting-driver identity observed in drivers, result, or grid | `meeting_key`, `driver_number` |
-| laps / fact_lap | One row per driver lap | `session_key`, `driver_number`, `lap_number` |
-| stints / fact_stint | One row per driver tyre stint | `session_key`, `driver_number`, `stint_number` |
-| pit / fact_pit_stop | One row per driver pit event lap | `session_key`, `driver_number`, `lap_number` |
-| position / fact_position | One timestamped driver position observation | `session_key`, `driver_number`, `date` |
-| intervals / fact_interval | One timestamped driver interval observation | `session_key`, `driver_number`, `date` |
-| weather / fact_weather | One timestamped session weather observation | `session_key`, `date` |
-| race_control / fact_race_control | One race-control message event | `session_key`, `date`, `category`, `message`, `_source_row_hash` |
-| session_result / fact_session_result | One result row per classified driver | `session_key`, `driver_number` |
-| starting_grid / fact_starting_grid | One starting-grid row per grid-defining session-driver | `session_key`, `driver_number` |
-
-OpenF1 does not expose a guaranteed event id for race-control messages; the
-listed race-control key includes deterministic source-row identity because
-actual responses can repeat timestamp/category/message combinations.
-
-For `starting_grid`, actual OpenF1 responses can return the qualifying
-`session_key` rather than the race `session_key`. Sprint weekends can return
-multiple grid sessions for one meeting, so the processed candidate key is
-`session_key + driver_number`.
-
-The default Singapore 2023 race has 19 race-session drivers/results and 20
-starting-grid rows. Driver 18 is preserved as a grid-only identity in
-`dim_driver_identity`.
-
-## Phase 2 Marts
-
-Analytical marts are documented in [docs/sql_marts.md](docs/sql_marts.md):
-
-- `mart_clean_race_laps`
-- `mart_driver_stints`
-- `mart_pit_stop_analysis`
-- `mart_compound_pace_baseline`
-- `mart_race_control_periods`
-- `mart_race_state_by_lap`
-
-The primary mart, `mart_race_state_by_lap`, has exactly one row per
-`session_key + driver_number + lap_number`.
-
-## Phase 3A/3A.5
-
-Phase 3A adds a multi-race corpus, cross-race identity tables, a leakage-safe
-lap-pace modeling dataset, chronological session splits, and transparent
-baselines. Phase 3A.5 expands the default modeling corpus to 24 completed Grand
-Prix Race sessions from 2023-2024 and changes the target to a residual against
-strictly prior in-session pace. It does not add boosted models, simulation, or a
-dashboard. See:
-
-- [docs/identity_model.md](docs/identity_model.md)
-- [docs/multi_race_corpus.md](docs/multi_race_corpus.md)
-- [docs/modeling_dataset.md](docs/modeling_dataset.md)
-- [docs/leakage_prevention.md](docs/leakage_prevention.md)
-- [docs/baseline_evaluation.md](docs/baseline_evaluation.md)
-- [docs/reproducibility.md](docs/reproducibility.md)
-
-## Phase 3B
-
-Phase 3B predicts `target_pace_residual_seconds` using only information
-available immediately before the target lap begins. Absolute predictions are
-reconstructed as:
-
-```text
-predicted_lap_duration_seconds =
-  prior_pace_anchor_seconds + predicted_pace_residual_seconds
-```
-
-The current selected LightGBM model did not pass the final success gate: it
-improved mean session MAE and won 2 of 3 test sessions versus the
-zero-residual anchor, but its row-weighted reconstructed absolute MAE was worse
-than the anchor. The project therefore does not yet proceed to uncertainty
-models, strategy simulation, or dashboarding.
-
-See:
-
-- [docs/boosted_model_design.md](docs/boosted_model_design.md)
-- [docs/feature_audit_report.md](docs/feature_audit_report.md)
-- [docs/rolling_origin_validation_report.md](docs/rolling_origin_validation_report.md)
-- [docs/ablation_report.md](docs/ablation_report.md)
-- [docs/final_model_evaluation_report.md](docs/final_model_evaluation_report.md)
-- [docs/model_card.md](docs/model_card.md)
-
-## Phase 3C
-
-Phase 3C expands the corpus with later 2024 races, labels the old Phase 3B test
-set as historical observed data, and creates a fresh chronological holdout. It
-selects a conservative HistGradientBoosting residual model with feature set D,
-residual shrinkage, and deterministic fallbacks.
-
-The fresh holdout result supports an initial Phase 4 pace component with
-guardrails: the model beats the zero-residual anchor on all residual-eligible
-fresh holdout sessions, but it is only roughly competitive with the previous-lap
-baseline. It is still not a complete strategy model.
+Run cached corpus and modeling checks:
 
 ```bash
-uv run f1-strategy phase3c-holdout-manifest --config configs/modeling_phase3c.yaml
-uv run f1-strategy phase3c-audit-lightgbm --config configs/modeling_phase3c.yaml
-uv run f1-strategy phase3c-audit-tuning --config configs/modeling_phase3c.yaml
-uv run f1-strategy phase3c-evaluate-robustness --config configs/modeling_phase3c.yaml
-uv run f1-strategy phase3c-evaluate-holdout --config configs/modeling_phase3c.yaml
-uv run f1-strategy phase3c-validate-artifacts --config configs/modeling_phase3c.yaml
+uv run f1-strategy build-corpus --config configs/portfolio.yaml
+uv run f1-strategy build-model-dataset --config configs/modeling.yaml
+uv run f1-strategy test-marts --config configs/portfolio.yaml
+uv run f1-strategy validate-model-dataset --config configs/modeling.yaml
 ```
 
-See:
+## Repository Structure
 
-- [docs/phase3b_failure_analysis.md](docs/phase3b_failure_analysis.md)
-- [docs/tuning_objective_audit.md](docs/tuning_objective_audit.md)
-- [docs/fresh_holdout_protocol.md](docs/fresh_holdout_protocol.md)
-- [docs/conservative_model_design.md](docs/conservative_model_design.md)
-- [docs/shrinkage_clipping_fallback_report.md](docs/shrinkage_clipping_fallback_report.md)
-- [docs/robustness_evaluation_report.md](docs/robustness_evaluation_report.md)
-- [docs/phase3c_fresh_holdout_report.md](docs/phase3c_fresh_holdout_report.md)
-- [docs/phase3c_model_card.md](docs/phase3c_model_card.md)
-- [docs/strategy_simulation_readiness.md](docs/strategy_simulation_readiness.md)
+```text
+src/f1_strategy/
+  config/        Pydantic settings and YAML loading
+  ingestion/     OpenF1 client, raw caching, corpus ingestion
+  validation/    endpoint and processed-data quality checks
+  warehouse/     DuckDB tables and analytical marts
+  modeling/      dataset, baselines, Phase 3B/3C modeling
+  simulation/    guarded replay simulator and component diagnostics
+  release.py     offline demo and release verification
+tests/
+  unit/ integration/ fixtures/
+sql/
+  staging/ marts/
+configs/
+docs/
+data/
+  raw/ processed/ warehouse/   ignored except .gitkeep
+```
 
-## Phase 4C
+## Example CLI Commands
 
-Phase 4C does not add a dashboard or expand simulator scope. It introduces
-component-correction diagnostics and a hard component gate. The frozen Phase 3C
-model parity checks pass exactly, but the simulator is not cleared for strategy
-ranking: pit-loss estimation remains too fragile, uncertainty intervals are
-under-calibrated, and the cached corpus has no fresh simulator holdout beyond
-the already observed sessions.
+```bash
+uv run f1-strategy ingest --config configs/development.yaml
+uv run f1-strategy validate --config configs/development.yaml
+uv run f1-strategy build-warehouse --config configs/development.yaml
+uv run f1-strategy build-marts --config configs/development.yaml
+uv run f1-strategy test-marts --config configs/portfolio.yaml
+uv run f1-strategy benchmark-report --config configs/modeling.yaml
+uv run f1-strategy audit-features --config configs/modeling.yaml
+uv run f1-strategy phase3c-validate-artifacts --config configs/modeling.yaml
+uv run f1-strategy phase4c-feature-parity --config configs/simulation.yaml
+uv run f1-strategy phase4c-component-gates --config configs/simulation.yaml
+uv run f1-strategy release-manifest
+```
 
-See:
+## Testing And Data-Quality Controls
 
-- [docs/phase4c_component_validation.md](docs/phase4c_component_validation.md)
-- [docs/phase4c_component_readiness_decision.md](docs/phase4c_component_readiness_decision.md)
+- Endpoint-specific candidate keys and duplicate checks.
+- Pandera and custom validation for identifiers, lap numbers, positions,
+  timestamps, pit durations, and referential consistency.
+- Mart grain tests for every analytical mart.
+- Leakage tests for model-dataset feature timing.
+- Model serialization round-trip validation.
+- Simulator component parity and release-gate checks.
+- CI runs uv sync, Ruff format, Ruff lint, mypy, pytest, and release
+  verification.
+- Project-owned warnings are treated as test failures; a narrow third-party
+  joblib/NumPy deprecation warning is documented and filtered.
 
-## Phase 4A
+## Limitations
 
-Phase 4A is a guarded historical replay simulator. Given a historical race,
-selected driver, decision lap, candidate pit lap, and next dry compound, it
-simulates the selected driver's future laps with the frozen Phase 3C pace
-component while replaying all competitors from observed historical trajectories.
+- OpenF1 is an unofficial community data source and can contain missing,
+  delayed, or inconsistent observations.
+- The pace component is not consistently better than the previous-valid-lap
+  baseline.
+- Simulator competitor behavior is replayed from history, not predicted.
+- Pit-loss and counterfactual rejoin components are not reliable enough for
+  strategy ranking.
+- The system is not suitable for live race operations.
 
-The simulator is semi-counterfactual only: competitor behavior is historically
-replayed, not predicted; alternative strategy outcomes are model-based
-estimates, not causal facts; historical future weather/race-control information
-is used only in `historical_replay` mode; traffic and overtaking are simplified.
-The project remains educational and is not suitable for live race operations.
+## Future Work
 
-See:
+- Improve pit-loss target construction and exclude timing-disrupted stops.
+- Improve rejoin-clock alignment, lapped-car handling, and traffic features.
+- Build component-specific uncertainty intervals for pace, pit loss, traffic,
+  and rejoin position.
+- Expand the cached corpus before declaring another fresh simulator holdout.
+- Add a dashboard only after the simulator passes component release gates.
 
-- [docs/simulator_architecture.md](docs/simulator_architecture.md)
-- [docs/simulation_contract.md](docs/simulation_contract.md)
-- [docs/pit_loss_methodology.md](docs/pit_loss_methodology.md)
-- [docs/competitor_replay_methodology.md](docs/competitor_replay_methodology.md)
-- [docs/strategy_rules.md](docs/strategy_rules.md)
-- [docs/uncertainty_methodology.md](docs/uncertainty_methodology.md)
-- [docs/simulator_evaluation_report.md](docs/simulator_evaluation_report.md)
+## Data-Source Attribution
 
-## Phase 4B
+OpenF1 is an unofficial, community-maintained Formula 1 data API. This project
+uses OpenF1 for educational, non-commercial analysis and preserves source
+attribution in raw metadata and warehouse provenance.
 
-Phase 4B diagnoses Phase 4A replay drift. It formalizes simulation time
-semantics, adds a historical accounting oracle, decomposes replay error,
-compares teacher-forced and recursive rollout, validates pit loss and rejoin
-position estimates, audits candidate support and fallback behavior, and checks
-traffic/ranking/uncertainty stability.
-
-The historical accounting oracle passes, which means the large replay errors
-are not explained by a basic clock-origin mismatch. The simulator is still not
-dashboard-ready: recursive drift, rejoin-position error, candidate support, and
-uncertainty calibration remain too weak for honest comparative visualization.
-
-See:
-
-- [docs/simulation_time_specification.md](docs/simulation_time_specification.md)
-- [docs/phase4a_failure_analysis.md](docs/phase4a_failure_analysis.md)
-- [docs/replay_error_decomposition_report.md](docs/replay_error_decomposition_report.md)
-- [docs/teacher_forced_vs_recursive_report.md](docs/teacher_forced_vs_recursive_report.md)
-- [docs/replay_baseline_report.md](docs/replay_baseline_report.md)
-- [docs/pit_loss_validation_report.md](docs/pit_loss_validation_report.md)
-- [docs/rejoin_position_evaluation.md](docs/rejoin_position_evaluation.md)
-- [docs/competitor_replay_validation.md](docs/competitor_replay_validation.md)
-- [docs/candidate_support_report.md](docs/candidate_support_report.md)
-- [docs/fallback_report.md](docs/fallback_report.md)
-- [docs/traffic_sensitivity_report.md](docs/traffic_sensitivity_report.md)
-- [docs/uncertainty_validation_report.md](docs/uncertainty_validation_report.md)
-- [docs/ranking_stability_report.md](docs/ranking_stability_report.md)
-- [docs/fresh_simulator_holdout_protocol.md](docs/fresh_simulator_holdout_protocol.md)
-- [docs/dashboard_readiness_decision.md](docs/dashboard_readiness_decision.md)
-
-## Raw Caching
-
-Raw cache fingerprints are SHA-256 hashes over:
-
-- API version
-- Endpoint
-- Sorted query parameters
-
-Different filters for the same endpoint therefore write separate raw files and
-metadata. Re-running without `--force` reuses matching cached raw responses and
-does not make another API call.

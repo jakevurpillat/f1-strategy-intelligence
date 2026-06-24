@@ -35,6 +35,7 @@ from f1_strategy.modeling.phase3c import (
     evaluate_robustness,
     validate_phase3c_artifacts,
 )
+from f1_strategy.release import run_demo, verify_release, write_release_manifest
 from f1_strategy.simulation.phase4b import (
     build_phase4b_dataset,
     run_accounting_oracle,
@@ -577,6 +578,27 @@ def cmd_phase4c_validate_artifacts(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo(args: argparse.Namespace) -> int:
+    run_demo()
+    return 0
+
+
+def cmd_verify_release(args: argparse.Namespace) -> int:
+    if args.config is None:
+        args.config = "configs/simulation.yaml"
+    config = _config_from_args(args)
+    report = verify_release(config)
+    return 0 if report["passed"] else 1
+
+
+def cmd_release_manifest(args: argparse.Namespace) -> int:
+    if args.config is None:
+        args.config = "configs/simulation.yaml"
+    config = _config_from_args(args)
+    write_release_manifest(config)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="f1-strategy")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -645,9 +667,15 @@ def build_parser() -> argparse.ArgumentParser:
         ("phase4c-uncertainty-calibration", cmd_phase4c_uncertainty_calibration),
         ("phase4c-component-gates", cmd_phase4c_component_gates),
         ("phase4c-validate-artifacts", cmd_phase4c_validate_artifacts),
+        ("demo", cmd_demo),
+        ("verify-release", cmd_verify_release),
+        ("release-manifest", cmd_release_manifest),
     ):
         command = subparsers.add_parser(name)
-        command.add_argument("--config", required=True)
+        if name in {"demo", "verify-release", "release-manifest"}:
+            command.add_argument("--config", required=False)
+        else:
+            command.add_argument("--config", required=True)
         command.add_argument("--force", action="store_true")
         if name == "simulate-strategy":
             command.add_argument("--session-key", required=True, type=int)

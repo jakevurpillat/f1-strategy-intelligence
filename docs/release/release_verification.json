@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "detail": "missing=[]",
+      "name": "required_documentation",
+      "passed": true
+    },
+    {
+      "detail": "mermaid_block_count=4",
+      "name": "mermaid_blocks_present",
+      "passed": true
+    },
+    {
+      "detail": "count=6",
+      "name": "configuration_examples_exist",
+      "passed": true
+    },
+    {
+      "detail": "demo completed",
+      "name": "fixture_demo",
+      "passed": true
+    },
+    {
+      "detail": "tracked=[]",
+      "name": "no_generated_data_tracked",
+      "passed": true
+    },
+    {
+      "detail": "offenders=[]",
+      "name": "no_secret_like_values",
+      "passed": true
+    },
+    {
+      "detail": "offenders=[]",
+      "name": "approved_model_and_simulator_claims",
+      "passed": true
+    },
+    {
+      "detail": "snapshot=docs/release/release_metrics.json missing_keys=[]",
+      "name": "referenced_artifact_metrics_exist",
+      "passed": true
+    },
+    {
+      "detail": "commands=17 missing=[]",
+      "name": "readme_cli_commands_exist",
+      "passed": true
+    },
+    {
+      "detail": "failures=[]",
+      "name": "clean_artifact_validation",
+      "passed": true
+    }
+  ],
+  "generated_at_utc": "2026-06-24T16:28:12.281531+00:00",
+  "manifest_path": "/Users/jake/drive-to-survive/docs/release/release_manifest.json",
+  "passed": true
+}

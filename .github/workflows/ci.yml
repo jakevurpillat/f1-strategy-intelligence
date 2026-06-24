@@ -27,3 +27,7 @@ jobs:
         run: uv run mypy src
       - name: Tests
         run: uv run pytest
+      - name: Project-owned warning check
+        run: uv run pytest -W "error::Warning:f1_strategy\..*"
+      - name: Release verification
+        run: uv run f1-strategy verify-release
